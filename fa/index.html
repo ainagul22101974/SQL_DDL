@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formative Assessment · Databases · Grade 11</title>
+<script src="../config.js"></script>
+<style>
+*{box-sizing:border-box}
+html{background:#e9ecf1}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.45;color:#000;-webkit-user-select:none;user-select:none}
+.page{background:#fff;max-width:860px;margin:24px auto;padding:56px 64px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+h1{font-size:16pt;text-align:center;margin:0 0 4px;text-transform:uppercase}
+h2{font-size:14pt;margin:26px 0 8px}
+.c{text-align:center}
+table{border-collapse:collapse;width:100%;font-size:14pt;margin:8px 0}
+td,th{border:1px solid #000;padding:4px 8px;vertical-align:top;text-align:left}
+th{font-weight:bold;background:#fff}
+input[type=text],textarea,select{font-family:"Times New Roman",Times,serif;font-size:14pt;color:#000;border:1px solid #000;border-radius:0;padding:4px 6px;background:#fff;-webkit-user-select:text;user-select:text}
+textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5;background-image:repeating-linear-gradient(#fff 0 26px,#bbb 26px 27px);background-attachment:local}
+textarea.code{min-height:120px}
+select{min-width:150px}
+.q{margin:18px 0 6px}
+.part{margin:12px 0 4px 28px}
+.mk{float:right;font-weight:bold;margin-left:12px}
+.box{border:1px solid #000;padding:10px 14px;margin:10px 0}
+.scen{border:1px solid #000;padding:10px 14px;margin:8px 0 8px 28px;font-style:italic}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:1px dashed #000;margin:8px 0 8px 28px}
+.chip{border:1px solid #000;padding:3px 10px;background:#fff;cursor:grab;font-family:inherit;font-size:13pt}
+.chip.sel{outline:3px solid #000;outline-offset:1px}
+.zone{min-height:38px;border:1px dashed #000;padding:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.zone.over{background:#eee}
+.bucket{min-height:110px;align-content:flex-start}
+.ent{display:inline-flex;align-items:center;justify-content:center;min-width:125px;min-height:70px;border:2px dashed #000}
+.erd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 10px 28px}
+.erd select{min-width:0;width:118px}
+.ent .chip{font-weight:bold}
+.dd td{padding:3px 6px}
+.res{font-weight:bold;margin-left:6px}
+.ok{color:#0a6b2a}.no{color:#b00020}
+.fb{border-left:4px solid #000;padding:4px 10px;margin:6px 0 6px 28px;font-size:13pt;display:none}
+.done .fb{display:block}
+.btn{font-family:inherit;font-size:14pt;padding:8px 22px;border:2px solid #000;background:#000;color:#fff;cursor:pointer}
+.btn.l{background:#fff;color:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.warn{border:2px solid #000;padding:8px 12px;margin:10px 0;display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:8px 16px;display:none;font-size:13pt}
+.sum{font-size:18pt;font-weight:bold;text-align:center;margin:10px 0}
+.hide{display:none}
+.lock *{pointer-events:none}
+@media(max-width:700px){.page{padding:24px 16px}.part,.pool,.scen,.erd,.fb{margin-left:0}}
+@media print{html{background:#fff}.page{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+<h1>Formative Assessment</h1>
+<div class="c"><b>Computer Science · Grade 11 · Databases</b></div>
+<div class="c">Normalisation · Data types · Data dictionary · Validation · ERD · SQL DDL</div>
+
+<table style="margin-top:14px">
+<tr><td style="width:34%"><b>Surname and name</b></td><td><input type="text" id="nm" style="width:100%" placeholder="e.g. Serikova Aidana"></td></tr>
+<tr><td><b>Class</b></td><td><input type="text" id="cl" style="width:140px" placeholder="11A"></td></tr>
+<tr><td><b>Time</b></td><td>40 minutes</td></tr>
+<tr><td><b>Total</b></td><td>40 marks</td></tr>
+</table>
+
+<div class="box"><b>INSTRUCTIONS</b><br>
+• Answer <b>all</b> questions. Type, choose or drag your answers into the spaces.<br>
+• To drag on a phone or tablet: tap a card, then tap the box where it goes. Tap a placed card to send it back.<br>
+• Copying and pasting is switched off: write every answer yourself.<br>
+• The number of marks is given in brackets [ ] at the end of each question or part.<br>
+• You can submit <b>once</b>. Your answers are marked at once and sent to your teacher.</div>
+
+<table>
+<tr><th>Q</th><th>Learning objectives</th><th>Level</th><th>Marks</th></tr>
+<tr><td>1</td><td>11.4.1.1, 11.4.1.2, 11.4.1.3</td><td>Knowledge · Application</td><td>6</td></tr>
+<tr><td>2</td><td>11.4.1.4, 11.4.1.5, 11.4.1.6</td><td>Application · Higher-order</td><td>7</td></tr>
+<tr><td>3</td><td>11.5.4.2, 11.5.4.3</td><td>Knowledge · Application</td><td>6</td></tr>
+<tr><td>4</td><td>11.4.1.7, 11.4.1.8, 11.2.2.2, 11.4.1.3</td><td>Application · Higher-order</td><td>7</td></tr>
+<tr><td>5</td><td>11.4.1.9, 11.4.1.10, 11.4.1.11</td><td>Higher-order</td><td>8</td></tr>
+<tr><td>6</td><td>11.4.2.1, 11.4.2.2</td><td>Knowledge · Application</td><td>6</td></tr>
+<tr><td></td><td></td><td><b>Total</b></td><td><b>40</b></td></tr>
+</table>
+
+<div id="paper">
+<!-- Q1 -->
+<h2>1 &nbsp;A school stores its data in a relational database.</h2>
+<div class="part">(a) Drag each term to the description that matches it.<span class="mk">[2]</span></div>
+<div class="pool" data-pool="1a"></div>
+<table class="part" style="width:calc(100% - 28px)" id="t1a"></table>
+<div class="fb" data-fb="1a"></div>
+
+<div class="part">(b) Explain the difference between a <b>primary key</b> and a <b>composite key</b>.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="1b"></textarea></div>
+<div class="fb" data-fb="1b"></div>
+
+<div class="part">(c) The table ENROLMENT stores which student takes which course:</div>
+<div class="scen" style="font-style:normal">ENROLMENT(StudentID, CourseID, EnrolDate)<br>A student can take many courses; the same student cannot take the same course twice.</div>
+<div class="part">(i) The primary key of ENROLMENT is &nbsp;<select data-s="1c1"><option></option><option>StudentID</option><option>CourseID</option><option>StudentID + CourseID</option><option>EnrolDate</option></select><span class="mk">[1]</span></div>
+<div class="part">(ii) In ENROLMENT, StudentID on its own is a &nbsp;<select data-s="1c2"><option></option><option>primary key</option><option>foreign key</option><option>composite key</option><option>index</option></select><span class="mk">[1]</span></div>
+<div class="fb" data-fb="1c"></div>
+
+<!-- Q2 -->
+<h2>2 &nbsp;A clinic keeps data about its patients in the table PATIENT.</h2>
+<div class="part">(a) Complete the data dictionary: choose the most suitable data type for each field.<span class="mk">[3]</span></div>
+<table class="part dd" style="width:calc(100% - 28px)" id="t2a"></table>
+<div class="fb" data-fb="2a"></div>
+<div class="part">(b) State <b>two</b> purposes of a data dictionary.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="2b"></textarea></div>
+<div class="fb" data-fb="2b"></div>
+<div class="part">(c) A phone number such as <b>+77011234567</b> is stored in the field Phone. Explain why Phone should be VARCHAR and not INT.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="2c"></textarea></div>
+<div class="fb" data-fb="2c"></div>
+
+<!-- Q3 -->
+<h2>3 &nbsp;Data entered into the school system must be checked.</h2>
+<div class="part">(a) Drag the name of the validation check to each rule. Two cards are not used.<span class="mk">[2]</span></div>
+<div class="pool" data-pool="3a"></div>
+<table class="part" style="width:calc(100% - 28px)" id="t3a"></table>
+<div class="fb" data-fb="3a"></div>
+<div class="part">(b) Explain the difference between <b>validation</b> and <b>verification</b>.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="3b"></textarea></div>
+<div class="fb" data-fb="3b"></div>
+<div class="part">(c) Write Python code that asks the user for a mark and keeps asking until the mark is between 0 and 100 inclusive.<span class="mk">[2]</span></div>
+<div class="part"><textarea class="code" data-t="3c" spellcheck="false"></textarea></div>
+<div class="fb" data-fb="3c"></div>
+
+<!-- Q4 -->
+<h2>4 &nbsp;A school library is designing a database.</h2>
+<div class="scen">A STUDENT can borrow many books over time. A BOOK can be borrowed many times. Each LOAN records one student borrowing one book on one date.</div>
+<div class="part">(a) Choose the type of relationship between each pair of entities.<span class="mk">[3]</span></div>
+<table class="part" style="width:calc(100% - 28px)">
+<tr><td>STUDENT and BOOK</td><td><select data-s="4a1"><option></option><option>one-to-one</option><option>one-to-many</option><option>many-to-many</option></select></td></tr>
+<tr><td>STUDENT and LOAN</td><td><select data-s="4a2"><option></option><option>one-to-one</option><option>one-to-many</option><option>many-to-many</option></select></td></tr>
+<tr><td>BOOK and LOAN</td><td><select data-s="4a3"><option></option><option>one-to-one</option><option>one-to-many</option><option>many-to-many</option></select></td></tr></table>
+<div class="fb" data-fb="4a"></div>
+<div class="part">(b) Complete the entity-relationship diagram: drag the entities into the boxes and choose each relationship. One card is not used.<span class="mk">[2]</span></div>
+<div class="pool" data-pool="4b"></div>
+<div class="erd">
+<div class="ent zone" data-z="4b:0"></div>
+<select data-s="4b1"><option></option><option>1 ──&lt; M</option><option>M &gt;── 1</option><option>1 ─── 1</option><option>M &gt;─&lt; M</option></select>
+<div class="ent zone" data-z="4b:1"></div>
+<select data-s="4b2"><option></option><option>1 ──&lt; M</option><option>M &gt;── 1</option><option>1 ─── 1</option><option>M &gt;─&lt; M</option></select>
+<div class="ent zone" data-z="4b:2"></div>
+</div>
+<div class="fb" data-fb="4b"></div>
+<div class="part">(c) Explain why the many-to-many relationship between STUDENT and BOOK is not stored directly in a relational database, and how it is resolved.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="4c"></textarea></div>
+<div class="fb" data-fb="4c"></div>
+
+<!-- Q5 -->
+<h2>5 &nbsp;A shop stores its orders in one table that is not normalised.</h2>
+<div class="scen" style="font-style:normal">ORDER(OrderID, OrderDate, CustomerID, CustomerName, CustomerCity,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(ProductID, ProductName, Price, Quantity))<br><i>The brackets show a repeating group: one order can contain many products.</i></div>
+<div class="part">(a) Drag each rule to the normal form it describes.<span class="mk">[2]</span></div>
+<div class="pool" data-pool="5a"></div>
+<table class="part" style="width:calc(100% - 28px)"><tr><th style="width:33%">1NF</th><th style="width:33%">2NF</th><th>3NF</th></tr>
+<tr><td><div class="zone bucket" data-z="5a:1NF"></div></td><td><div class="zone bucket" data-z="5a:2NF"></div></td><td><div class="zone bucket" data-z="5a:3NF"></div></td></tr></table>
+<div class="fb" data-fb="5a"></div>
+<div class="part">(b) The database is normalised to 3NF. The keys are already placed. Drag every remaining attribute into the correct table.<span class="mk">[4]</span></div>
+<div class="pool" data-pool="5b"></div>
+<table class="part" style="width:calc(100% - 28px)">
+<tr><th>ORDER</th><th>CUSTOMER</th></tr>
+<tr><td><u>OrderID</u><div class="zone bucket" data-z="5b:ORDER" style="min-height:70px"></div></td><td><u>CustomerID</u><div class="zone bucket" data-z="5b:CUSTOMER" style="min-height:70px"></div></td></tr>
+<tr><th>PRODUCT</th><th>ORDER_LINE</th></tr>
+<tr><td><u>ProductID</u><div class="zone bucket" data-z="5b:PRODUCT" style="min-height:70px"></div></td><td><u>OrderID</u>, <u>ProductID</u><div class="zone bucket" data-z="5b:ORDER_LINE" style="min-height:70px"></div></td></tr></table>
+<div class="fb" data-fb="5b"></div>
+<div class="part">(c) In the table ORDER(OrderID, OrderDate, CustomerID, CustomerName) the field CustomerName breaks third normal form. Explain why.<span class="mk">[2]</span></div>
+<div class="part"><textarea data-t="5c"></textarea></div>
+<div class="fb" data-fb="5c"></div>
+
+<!-- Q6 -->
+<h2>6 &nbsp;SQL is used to define and manipulate the database.</h2>
+<div class="part">(a) Drag each SQL command into the correct group.<span class="mk">[2]</span></div>
+<div class="pool" data-pool="6a"></div>
+<table class="part" style="width:calc(100% - 28px)"><tr><th style="width:50%">DDL – Data Definition Language</th><th>DML – Data Manipulation Language</th></tr>
+<tr><td><div class="zone bucket" data-z="6a:DDL" style="min-height:60px"></div></td><td><div class="zone bucket" data-z="6a:DML" style="min-height:60px"></div></td></tr></table>
+<div class="fb" data-fb="6a"></div>
+<div class="part">(b) Write an SQL statement to create the table PRODUCT with the fields:<br>
+• ProductID – integer, primary key<br>• ProductName – text up to 40 characters, must not be empty<br>• Price – number with 2 decimal places, up to 9999.99<span class="mk">[2]</span></div>
+<div class="part"><textarea class="code" data-t="6b" spellcheck="false"></textarea></div>
+<div class="fb" data-fb="6b"></div>
+<div class="part">(c) Write SQL statements to:</div>
+<div class="part">(i) add a field Stock of type integer to the table PRODUCT<span class="mk">[1]</span></div>
+<div class="part"><textarea data-t="6c1" spellcheck="false" style="min-height:52px"></textarea></div>
+<div class="part">(ii) delete the whole table ORDER_LINE<span class="mk">[1]</span></div>
+<div class="part"><textarea data-t="6c2" spellcheck="false" style="min-height:52px"></textarea></div>
+<div class="fb" data-fb="6c"></div>
+</div>
+
+<div class="warn" id="warn"></div>
+<div style="text-align:center;margin-top:26px"><button class="btn" id="sub" onclick="submitAll()">Check and send to the teacher</button></div>
+<div id="result" class="hide" style="margin-top:20px"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TOPIC="Formative: Databases (40)";
+const KEY="fa-db-40-v1";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1800)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- build drag tasks ---------- */
+let uid=0;
+const MATCH={
+ "1a":{rows:[["A collection of related data about one kind of thing, organised in rows and columns","Table"],["One row: all the data about one item","Record"],["One column: a property of the item, e.g. Surname","Attribute"],["A structure that makes searching and sorting by a field faster","Index"]],extra:["Primary key"]},
+ "3a":{rows:[["Mark must be between 0 and 100","Range check"],["Email must contain @ and a full stop","Format check"],["Surname must not be left empty","Presence check"],["Password must have at least 8 characters","Length check"]],extra:["Type check","Double entry"]}};
+const BUCK={
+ "5a":{items:[["No repeating groups; every field holds one atomic value","1NF"],["No partial dependencies: every non-key attribute depends on the whole primary key","2NF"],["No transitive dependencies: non-key attributes depend only on the primary key","3NF"]]},
+ "5b":{items:[["OrderDate","ORDER"],["CustomerID (FK)","ORDER"],["CustomerName","CUSTOMER"],["CustomerCity","CUSTOMER"],["ProductName","PRODUCT"],["Price","PRODUCT"],["Quantity","ORDER_LINE"]]},
+ "6a":{items:[["CREATE","DDL"],["ALTER","DDL"],["DROP","DDL"],["INSERT","DML"],["UPDATE","DML"],["SELECT","DML"]]},
+ "4b":{items:[["STUDENT"],["LOAN"],["BOOK"],["LIBRARIAN"]]}};
+for(const k in MATCH){const m=MATCH[k];
+ $("#t"+k).innerHTML=`<tr><th>${k=="1a"?"Description":"Rule"}</th><th style="width:34%">${k=="1a"?"Term":"Check"}</th></tr>`+m.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td><div class="zone" data-z="${k}:${i}" data-one="1"></div></td></tr>`).join("");
+ $(`[data-pool="${k}"]`).innerHTML=shuffle(m.rows.map(r=>r[1]).concat(m.extra)).map(t=>chip(t)).join("")}
+for(const k in BUCK){$(`[data-pool="${k}"]`).innerHTML=shuffle(BUCK[k].items.map(r=>r[0])).map(t=>chip(t)).join("")}
+$$('[data-z^="4b:"]').forEach(z=>z.dataset.one="1");
+const DD=[["PatientID","Unique number of the patient","INT"],["Surname","Up to 30 letters","VARCHAR(30)"],["DateOfBirth","e.g. 2009-03-15","DATE"],["IsInsured","Yes or No","BOOLEAN"],["Fee","Money, e.g. 4500.50","DECIMAL(6,2)"]];
+const DTYPES=["INT","VARCHAR(30)","CHAR(2)","DATE","BOOLEAN","DECIMAL(6,2)"];
+$("#t2a").innerHTML=`<tr><th>Field name</th><th>Description</th><th>Data type</th></tr>`+DD.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><select data-s="2a${i}"><option></option>${DTYPES.map(o=>`<option>${o}</option>`).join("")}</select></td></tr>`).join("");
+function chip(t){return `<span class="chip" draggable="true" id="ch${uid++}" data-v="${esc(t)}">${esc(t)}</span>`}
+
+/* ---------- drag & tap ---------- */
+let picked=null;
+document.addEventListener("dragstart",e=>{if(e.target.classList&&e.target.classList.contains("chip")){e.dataTransfer.setData("text/x-chip",e.target.id);e.dataTransfer.effectAllowed="move"}});
+document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(".zone,.pool");if(z&&e.dataTransfer.types.includes("text/x-chip")){e.preventDefault();z.classList.add("over")}});
+document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".zone,.pool");if(z)z.classList.remove("over")});
+document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(".zone,.pool");if(!z)return;e.preventDefault();z.classList.remove("over");const id=e.dataTransfer.getData("text/x-chip");if(id)place($("#"+id),z)});
+document.addEventListener("click",e=>{if(S.final)return;const c=e.target.closest(".chip");const z=e.target.closest(".zone,.pool");
+ if(c){const inZone=c.parentNode.classList.contains("zone");
+  if(picked&&picked!==c&&inZone){place(picked,c.parentNode);picked.classList.remove("sel");picked=null;return}
+  if(inZone&&!picked){place(c,poolOf(c));return}
+  if(picked===c){c.classList.remove("sel");picked=null;return}
+  if(picked)picked.classList.remove("sel");picked=c;c.classList.add("sel");return}
+ if(z&&picked){place(picked,z);picked.classList.remove("sel");picked=null}});
+function poolOf(c){const q=c.closest("[data-pool],[data-z]");const k=q.dataset.pool||q.dataset.z.split(":")[0];return $(`[data-pool="${k}"]`)}
+function place(c,z){if(!c||S.final)return;const k=z.dataset.pool||z.dataset.z.split(":")[0];if(poolOf(c)!==$(`[data-pool="${k}"]`)){toast("This card belongs to another question");return}
+ if(z.dataset.one&&z.children.length){poolOf(c).appendChild(z.children[0])}z.appendChild(c);persist()}
+
+/* ---------- no copy / paste ---------- */
+let pasteTries=S.pasteTries||0;
+["copy","cut","paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{if(ev=="drop"&&!e.target.closest("textarea,input"))return;e.preventDefault();if(ev=="paste"||ev=="drop"){pasteTries++;S.pasteTries=pasteTries;save()}toast("Copy and paste are switched off – type it yourself.")},true));
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("beforeinput",e=>{if(e.inputType&&(e.inputType.startsWith("insertFromPaste")||e.inputType=="insertFromDrop")){e.preventDefault()}});
+const lastLen={};
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName=="TEXTAREA"){const k=t.dataset.t,p=lastLen[k]||0;if(t.value.length-p>25){t.value=t.value.slice(0,p);pasteTries++;S.pasteTries=pasteTries;toast("Type it yourself.")}lastLen[k]=t.value.length}persist()});
+document.addEventListener("change",persist);
+document.addEventListener("keydown",e=>{if(e.target.tagName=="TEXTAREA"&&e.key=="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+"    "+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+4;lastLen[t.dataset.t]=t.value.length;persist()}});
+
+/* ---------- save progress ---------- */
+function snapshot(){const o={t:{},s:{},z:{}};$$("[data-t]").forEach(x=>o.t[x.dataset.t]=x.value);$$("[data-s]").forEach(x=>o.s[x.dataset.s]=x.value);$$("[data-z]").forEach(x=>o.z[x.dataset.z]=[...x.children].map(c=>c.dataset.v));o.nm=$("#nm").value;o.cl=$("#cl").value;return o}
+function persist(){if(S.final)return;S.draft=snapshot();save()}
+function restore(o){if(!o)return;$("#nm").value=o.nm||"";$("#cl").value=o.cl||"";
+ for(const k in o.t){const x=$(`[data-t="${k}"]`);if(x){x.value=o.t[k];lastLen[k]=x.value.length}}
+ for(const k in o.s){const x=$(`[data-s="${k}"]`);if(x)x.value=o.s[k]}
+ for(const k in o.z){const z=$(`[data-z="${k}"]`);if(!z)continue;(o.z[k]||[]).forEach(v=>{const p=$(`[data-pool="${k.split(":")[0]}"]`);const c=[...p.children].find(c=>c.dataset.v==v);if(c)z.appendChild(c)})}}
+
+/* ---------- marking ---------- */
+const low=s=>(s||"").toLowerCase();
+function pts(text,groups,max){let n=0;const t=low(text);groups.forEach(g=>{if(g.some(r=>r.test(t)))n++});return Math.min(n,max)}
+function band(n,map){for(const [need,m] of map)if(n>=need)return m;return 0}
+function zoneVals(k){const o={};$$(`[data-z^="${k}:"]`).forEach(z=>o[z.dataset.z.split(":")[1]]=[...z.children].map(c=>c.dataset.v));return o}
+function sel(k){return ($(`[data-s="${k}"]`)||{}).value||""}
+function txt(k){return ($(`[data-t="${k}"]`)||{}).value||""}
+function sqlN(s){return (s||"").toUpperCase().replace(/[“”"`]/g,"'").replace(/\s+/g," ").replace(/\s*([(),;])\s*/g,"$1").trim()}
+const MS={
+"1a":()=>{const z=zoneVals("1a");const n=MATCH["1a"].rows.filter((r,i)=>(z[i]||[])[0]==r[1]).length;return [band(n,[[4,2],[2,1]]),2,"Table · Record · Attribute · Index (4 correct = 2 marks, 2–3 correct = 1 mark)."]},
+"1b":()=>[pts(txt("1b"),[[/\b(one|single|1|only one)\s+(field|attribute|column)/,/a field that (uniquely|is unique)/],[/(two|2|more than one|several|multiple|combination|combined|together|group of)\s*(or more\s*)?(field|attribute|column|key)/,/(field|attribute|column)s?\s+(combined|together)/]],2),2,"1 mark: a primary key is ONE field that uniquely identifies each record. 1 mark: a composite key is made of TWO OR MORE fields that together identify a record."],
+"1c":()=>[(sel("1c1")=="StudentID + CourseID")+(sel("1c2")=="foreign key"),2,"(i) StudentID + CourseID (composite key). (ii) Foreign key – it links to STUDENT."],
+"2a":()=>{const n=DD.filter((r,i)=>sel("2a"+i)==r[2]).length;return [band(n,[[5,3],[4,2],[2,1]]),3,"INT · VARCHAR(30) · DATE · BOOLEAN · DECIMAL(6,2) (5 correct = 3, 4 = 2, 2–3 = 1)."]},
+"2b":()=>[pts(txt("2b"),[[/(describ|description|information about|metadata|data about (the )?data|documents?)/],[/(data ?type|field ?name|size|length|validation|primary key|foreign key|format|relationship|constraint)/],[/(consisten|standard|developer|programmer|maintain|avoid|error|duplicat|understand|new (staff|user|member))/]],2),2,"Any two: it describes the data/structure of the database (metadata); it stores field names, data types, sizes, keys, validation rules; it helps developers keep the database consistent and avoid errors."],
+"2c":()=>[pts(txt("2c"),[[/(\+|plus|leading zero|starts? with 0|begin\w* with 0|symbol|character|space|dash|bracket|hyphen|lost|removed|drop)/],[/(calculat|arithmetic|math|not (a )?number|never (add|sum)|no (sum|addition)|text|string)/]],2),2,"1 mark: it contains a '+' (or leading zeros/spaces) that INT cannot store / would lose. 1 mark: no calculations are done with a phone number, so it is text."],
+"3a":()=>{const z=zoneVals("3a");const n=MATCH["3a"].rows.filter((r,i)=>(z[i]||[])[0]==r[1]).length;return [band(n,[[4,2],[2,1]]),2,"Range · Format · Presence · Length check."]},
+"3b":()=>[pts(txt("3b"),[[/(reasonable|sensible|rules?|criteria|acceptable|allowed|within (the )?limits|meets?)/],[/(correct(ly)? (copied|entered|transferred)|accurate|matches|same as|original|double entry|re-?enter|twice|proofread|visual(ly)? check|compare)/]],2),2,"1 mark: validation checks that data is reasonable / follows rules (but may still be wrong). 1 mark: verification checks that data was copied/entered accurately, e.g. double entry, visual check."],
+"3c":()=>{const t=txt("3c");const hasCmp=/(<|>|<=|>=|in range)/.test(t)&&/\b0\b/.test(t)&&/\b100\b/.test(t)&&/\b(if|while)\b/.test(t);const loop=/\bwhile\b/.test(t)&&(t.match(/input\s*\(/g)||[]).length>=1;return [(hasCmp?1:0)+(hasCmp&&loop?1:0),2,"1 mark: condition with 0 and 100 (mark < 0 or mark > 100). 1 mark: a while loop that asks for input again until it is valid.\nmark = int(input(\"Mark: \"))\nwhile mark < 0 or mark > 100:\n    mark = int(input(\"Mark 0-100: \"))"]},
+"4a":()=>[(sel("4a1")=="many-to-many")+(sel("4a2")=="one-to-many")+(sel("4a3")=="one-to-many"),3,"STUDENT–BOOK many-to-many · STUDENT–LOAN one-to-many · BOOK–LOAN one-to-many."],
+"4b":()=>{const z=zoneVals("4b");const a=(z[0]||[])[0],b=(z[1]||[])[0],c=(z[2]||[])[0];const ends=[a,c].sort().join();const okPlace=b=="LOAN"&&ends=="BOOK,STUDENT";const okLinks=sel("4b1")=="1 ──< M"&&sel("4b2")=="M >── 1";return [(okPlace?1:0)+(okPlace&&okLinks?1:0),2,"STUDENT 1 ──< M LOAN M >── 1 BOOK (or BOOK … STUDENT). LOAN is the link entity in the middle."]},
+"4c":()=>[pts(txt("4c"),[[/(cannot|can't|can not|not possible|impossible|not (be )?(stored|implemented|represented) directly|not directly|redundan|duplicat|repeat)/],[/(link|junction|linking|intermediate|associative|new|third|extra|middle)\s*(table|entity)/,/\bloan\b/,/(two|2)\s*(one-to-many|1:m|one to many)/]],2),2,"1 mark: a relational database cannot store many-to-many directly (it would need repeating fields / duplicate data). 1 mark: it is resolved with a link (junction) entity, LOAN, giving two one-to-many relationships."],
+"5a":()=>{const z=zoneVals("5a");let n=0;BUCK["5a"].items.forEach(([v,nf])=>{if((z[nf]||[]).includes(v))n++});return [band(n,[[3,2],[2,1]]),2,"1NF – no repeating groups, atomic values · 2NF – no partial dependencies · 3NF – no transitive dependencies."]},
+"5b":()=>{const z=zoneVals("5b");let n=0;BUCK["5b"].items.forEach(([v,t])=>{if((z[t]||[]).includes(v))n++});return [band(n,[[7,4],[6,3],[4,2],[2,1]]),4,"ORDER: OrderDate, CustomerID (FK) · CUSTOMER: CustomerName, CustomerCity · PRODUCT: ProductName, Price · ORDER_LINE: Quantity."]},
+"5c":()=>[pts(txt("5c"),[[/(transitive|non-?key|depends? on customer ?id|determined by customer ?id|customer ?id determines)/],[/(not (on|directly on) (the )?(primary key|order ?id|key)|not (depend|related)\w* (on )?(the )?(primary key|order ?id)|customer table|separate table|move|redundan|duplicat|repeat|anomal|inconsisten)/]],2),2,"1 mark: CustomerName depends on CustomerID, a non-key attribute (transitive dependency), not on the key OrderID. 1 mark: so it is repeated in every order → redundancy / update anomalies; move it to CUSTOMER."],
+"6a":()=>{const z=zoneVals("6a");let n=0;BUCK["6a"].items.forEach(([v,g])=>{if((z[g]||[]).includes(v))n++});return [band(n,[[6,2],[4,1]]),2,"DDL: CREATE, ALTER, DROP · DML: INSERT, UPDATE, SELECT."]},
+"6b":()=>{const s=sqlN(txt("6b"));let n=0;
+ if(/^CREATE TABLE PRODUCT\(/.test(s))n++;
+ if(/PRODUCTID INT(EGER)?( NOT NULL)?( AUTO_INCREMENT)? PRIMARY KEY/.test(s)||(/PRODUCTID INT(EGER)?/.test(s)&&/PRIMARY KEY\(PRODUCTID\)/.test(s)))n++;
+ if(/PRODUCTNAME VARCHAR\(40\) ?NOT NULL/.test(s))n++;
+ if(/PRICE DECIMAL\(6,2\)/.test(s)&&/\);?$/.test(s))n++;
+ return [band(n,[[4,2],[2,1]]),2,"CREATE TABLE Product (\n  ProductID INT PRIMARY KEY,\n  ProductName VARCHAR(40) NOT NULL,\n  Price DECIMAL(6,2)\n);\n(4 correct parts = 2 marks, 2–3 = 1 mark)"]},
+"6c":()=>{const a=sqlN(txt("6c1")),b=sqlN(txt("6c2"));return [(/^ALTER TABLE PRODUCT ADD (COLUMN )?STOCK INT(EGER)?;?$/.test(a)?1:0)+(/^DROP TABLE ORDER_LINE;?$/.test(b)?1:0),2,"(i) ALTER TABLE Product ADD Stock INT;  (ii) DROP TABLE Order_Line;"]}};
+const QOF={"1":["1a","1b","1c"],"2":["2a","2b","2c"],"3":["3a","3b","3c"],"4":["4a","4b","4c"],"5":["5a","5b","5c"],"6":["6a","6b","6c"]};
+
+/* ---------- submit ---------- */
+function submitAll(){
+ const n=$("#nm").value.trim().replace(/\s+/g," "),c=$("#cl").value.trim().toUpperCase().replace(/\s+/g,"");const w=$("#warn");
+ if(n.split(" ").length<2||n.length<4){w.style.display="block";w.textContent="Write your surname AND name at the top.";$("#nm").focus();return}
+ if(!/^\d{1,2}[A-ZА-ЯӘҒҚҢӨҰҮҺІ]?$/i.test(c)){w.style.display="block";w.textContent="Write your class at the top, e.g. 11A.";$("#cl").focus();return}
+ const empty=$$("[data-t]").filter(x=>!x.value.trim()).length+$$("[data-s]").filter(x=>!x.value).length+$$(".pool").filter(p=>p.dataset.pool!="4b"&&p.children.length>((MATCH[p.dataset.pool]||{}).extra||[]).length).length;
+ if(empty&&!submitAll.sure){w.style.display="block";w.innerHTML=`<b>${empty}</b> answer space(s) are still empty. You can submit only once. Press the button again to submit anyway.`;submitAll.sure=true;return}
+ const parts={},answers={};let total=0;const qs=[];
+ for(const q in QOF){let qs_=0;QOF[q].forEach(p=>{const [m,max,ms]=MS[p]();parts[p]=[m,max];qs_+=m;total+=m;
+   const fb=$(`[data-fb="${p}"]`);fb.innerHTML=`<span class="${m==max?"ok":"no"}"><b>${m} / ${max}</b></span> &nbsp;Mark scheme: ${esc(ms).replace(/\n/g,"<br>")}`;});qs.push(qs_)}
+ $$("[data-t]").forEach(x=>answers[x.dataset.t]=x.value.slice(0,400));
+ S.final={name:n,cls:c,score:total,max:40,pct:Math.round(total*100/40),levels:qs,time:Math.round((Date.now()-(S.t0||Date.now()))/60000),date:new Date().toISOString(),attempt:1,topic:TOPIC,ans:answers,parts,paste:pasteTries};
+ S.pending=[S.final];save();lockPaper();showResult();sendPending()}
+function lockPaper(){$("#page").classList.add("done");$("#paper").classList.add("lock");$$("input,textarea,select").forEach(x=>x.disabled=true);$("#sub").disabled=true;$("#warn").style.display="none";
+ $$(".chip").forEach(c=>c.draggable=false)}
+function showResult(){const f=S.final;const r=$("#result");r.classList.remove("hide");
+ r.innerHTML=`<div class="box"><div class="sum">${esc(f.name)} · ${esc(f.cls)} — ${f.score} / 40 (${f.pct}%)</div>
+ <table><tr><th>Question</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>Total</th></tr>
+ <tr><td>Marks</td>${f.levels.map((v,i)=>`<td>${v} / ${[6,7,6,7,8,6][i]}</td>`).join("")}<td><b>${f.score} / 40</b></td></tr></table>
+ <p id="sendst"></p><p>Scroll up: under every part you can now see your mark and the mark scheme. Questions with written answers are marked automatically by key points; your teacher may check them again.</p></div>`;upd();r.scrollIntoView({behavior:"smooth"})}
+async function sendPending(){const url=window.CONFIG&&CONFIG.SHEET_URL;if(!url||!(S.pending||[]).length){upd();return}
+ const left=[];for(const r of S.pending){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)})}catch(e){left.push(r)}}S.pending=left;save();upd()}
+function upd(){const el=$("#sendst");if(!el)return;const url=window.CONFIG&&CONFIG.SHEET_URL;
+ el.innerHTML=!url?"Saved on this computer.":(S.pending||[]).length?"⚠ Not sent yet (no internet?). <button class='btn l' onclick='sendPending()'>Send again</button>":"✓ Your result was sent to the teacher."}
+
+/* ---------- boot ---------- */
+if(!S.t0){S.t0=Date.now();save()}
+if(S.final){restore(S.final.snap||S.draft);lockPaper();for(const p in MS){const [m,max,ms]=MS[p]();const fb=$(`[data-fb="${p}"]`);fb.innerHTML=`<span class="${m==max?"ok":"no"}"><b>${m} / ${max}</b></span> &nbsp;Mark scheme: ${esc(ms).replace(/\n/g,"<br>")}`}showResult();if((S.pending||[]).length)sendPending()}
+else restore(S.draft);
+</script>
+</body>
+</html>
