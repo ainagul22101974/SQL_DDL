@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Quest 2 · INSERT, SELECT, UPDATE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#0b1b3a;--muted:#4a5878;--line:#d5dcea;--blue:#1d4ed8;--blue2:#e8efff;--green:#15803d;--green2:#e3f6ea;--red:#b91c1c;--red2:#fde8e8;--amber:#b45309;--amber2:#fff4dc;--violet:#6d28d9;--violet2:#efe8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1060px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px}.logo b{color:var(--blue)}
+.hud{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--blue2);color:var(--blue);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.pill.g{background:var(--green2);color:var(--green)}.pill.a{background:var(--amber2);color:var(--amber)}
+main{max-width:1060px;margin:auto;padding:22px 18px 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:22px;margin:0 0 12px}h3{margin:0 0 8px;font-size:18px}
+.sub{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;font-weight:600}
+button:hover{border-color:var(--blue)}
+.btn{background:var(--blue);color:#fff;border-color:var(--blue)}.btn:hover{background:#163fb3}
+.btn.green{background:var(--green);border-color:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:12px;width:100%;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.tcard .t{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--blue);font-size:18px}
+.ex{background:#f1f4fa;border-radius:8px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:14px}
+pre{background:#0b1b3a;color:#e9eefb;border-radius:12px;padding:14px 16px;overflow:auto;font:14px/1.6 "JetBrains Mono",monospace;margin:8px 0}
+pre .k{color:#8ab4ff;font-weight:700}pre .s{color:#9be7b0}pre .c{color:#a3acc2}
+.acc{border:2px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
+.acc>summary{padding:12px 16px;cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+.acc>summary::before{content:"▸";color:var(--blue)}.acc[open]>summary::before{content:"▾"}
+.acc .in{padding:0 16px 14px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.schema{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.tbl{border:2px solid var(--ink);border-radius:10px;min-width:220px;background:#fff;overflow:hidden}
+.tbl .h{background:var(--ink);color:#fff;padding:6px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.tbl .c{padding:5px 10px;border-top:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:14px}
+.c.new{background:var(--green2);color:var(--green);font-weight:700}.c.del{background:var(--red2);color:var(--red);text-decoration:line-through}.c.chg{background:var(--amber2);color:var(--amber);font-weight:700}
+.arrow{font-size:28px;color:var(--muted);flex:0 0 auto!important;min-width:0!important}
+table.data{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:14px}
+table.data th{background:var(--ink);color:#fff;padding:7px 10px;text-align:left}
+table.data td{border:1px solid var(--line);padding:6px 10px;transition:all .5s}
+tr.gone td{background:var(--red2);color:var(--red);opacity:.0}
+.fade{transition:opacity .6s,transform .6s}.fade.out{opacity:0;transform:scale(.95)}
+/* game */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lvl{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left}
+.lvl .n{font-size:13px;color:var(--muted);font-weight:700}.lvl .nm{font-weight:800;margin:2px 0}
+.lvl.lock{opacity:.5}.lvl.done{border-color:var(--green);background:var(--green2)}.lvl.cur{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
+.stars{color:#e0a100;letter-spacing:2px}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}.prog i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.q{font-size:19px;font-weight:600;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.opt{text-align:left;font-family:"JetBrains Mono",monospace;font-size:15px}
+.opt.right{background:var(--green2);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:var(--red2);border-color:var(--red);color:var(--red)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:var(--green2);color:var(--green)}.fb.no{display:block;background:var(--red2);color:var(--red)}
+.fb .why{color:var(--ink);font-weight:400;margin-top:4px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{font-family:"JetBrains Mono",monospace;font-weight:700;padding:8px 12px;border-radius:10px;border:2px solid var(--blue);background:var(--blue2);color:var(--blue)}
+.answer{min-height:58px;border:2px dashed var(--blue);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;background:#fff}
+.answer .tile{background:#fff}
+select{font:700 14px "JetBrains Mono",monospace;padding:3px 6px;border:2px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--blue2)}
+select.r{border-color:var(--green);color:var(--green);background:var(--green2)}select.w{border-color:var(--red);color:var(--red);background:var(--red2)}
+.codebox{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;font:15px/2.1 "JetBrains Mono",monospace;white-space:pre-wrap}
+textarea{width:100%;min-height:80px;font:15px "JetBrains Mono",monospace;padding:12px;border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+.combo{position:fixed;right:20px;bottom:20px;background:var(--amber);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;transform:translateY(150%);opacity:0;transition:all .3s}
+.combo.show{transform:none;opacity:1}
+.big{font-size:56px;font-weight:800;color:var(--blue);line-height:1}
+.res td,.res th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.hide{display:none!important}
+.note{background:var(--amber2);border-left:5px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
+@media(max-width:600px){h1{font-size:24px}.q{font-size:17px}}
+
+.fc-wrap{perspective:1400px;max-width:760px;margin:0 auto}
+.fc{position:relative;min-height:330px;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid var(--ink);border-radius:20px;padding:22px 24px;background:#fff;overflow:auto}
+.fc:not(.flip) .face.back,.fc.flip .face.front{pointer-events:none}
+.face.back{transform:rotateY(180deg);border-color:var(--green);background:#fbfffc}
+.tag{display:inline-block;font:800 13px Inter;letter-spacing:.06em;padding:4px 10px;border-radius:8px;margin-bottom:10px}
+.tag.INSERT{background:#e8efff;color:#1d4ed8}.tag.SELECT{background:#efe8ff;color:#6d28d9}.tag.UPDATE{background:#fff4dc;color:#b45309}
+.fq{font-size:20px;font-weight:700;margin-bottom:8px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line);border:none;padding:0}
+.dot.seen{background:var(--green)}.dot.cur{outline:3px solid var(--blue);outline-offset:2px}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+table.data tr.pick td{cursor:pointer}
+table.data tr.sel td{background:var(--blue2);color:var(--blue);font-weight:700}
+table.data tr.good td{background:var(--green2)!important;color:var(--green)}
+table.data tr.miss td{background:var(--amber2)!important;color:var(--amber)}
+table.data tr.badr td{background:var(--red2)!important;color:var(--red)}
+.conf{display:flex;gap:8px;flex-wrap:wrap}.conf button{min-width:54px;font-size:20px}.conf button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo">SQL <b>Quest 2</b> · INSERT · SELECT · UPDATE</div><div class="hud" id="hud"></div></div></header>
+<main id="app"></main>
+<div class="combo" id="combo"></div>
+<script>
+"use strict";
+const TOPIC="DML: INSERT, SELECT, UPDATE";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="sqlquest-dml-v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const KW="INSERT|INTO|VALUES|SELECT|FROM|WHERE|UPDATE|SET|ORDER|BY|DESC|ASC|AND|OR|LIKE|NOT|NULL|CREATE|TABLE|INT|VARCHAR|CHAR|DEFAULT|AUTO_INCREMENT|PRIMARY|KEY";
+function sqlHL(t){return esc(t).replace(/('[^']*')/g,'<span class="s">$1</span>').replace(new RegExp("\\b("+KW+")\\b","g"),'<span class="k">$1</span>').replace(/(--[^\n]*)/g,'<span class="c">$1</span>')}
+const ROWS=[[1,"Akhmetov","11A",85,"Pavlodar"],[2,"Bekova","11B",92,"Almaty"],[3,"Kim","11A",67,"Pavlodar"],[4,"Omarov","11B",74,"Astana"],[5,"Lee","11A",98,"Pavlodar"]];
+const COLS=["Student_Id","Surname","Class","Score","City"];
+function tableHTML(rows,opt={}){rows=rows||ROWS;return `<div class="mono" style="font-weight:700;margin:4px 0">Student</div><table class="data" ${opt.id?`id="${opt.id}"`:""}><tr>${(opt.cols||COLS).map(c=>`<th>${c}</th>`).join("")}</tr>${rows.map(r=>`<tr data-id="${r[0]}" class="${opt.pick?"pick":""}" ${opt.pick?'onclick="tog(this)"':""}>${r.map((v,i)=>`<td class="${opt.hl&&opt.hl[r[0]]&&opt.hl[r[0]].includes(i)?"chg":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`}
+
+/* ================= START ================= */
+function start(){
+  $("#hud").innerHTML="";
+  const prev=S.final?`<div class="note">You already finished: <b>${S.final.score}/${S.final.max}</b> (${S.final.pct}%). A new attempt will also be sent to the teacher.</div><button onclick="showResult()">My result</button> `:"";
+  $("#app").innerHTML=`<div class="card"><h1>INSERT · SELECT · UPDATE</h1>
+  <p class="sub">Part 1 – flashcards: read the task, think, then open the answer (about 8 minutes). Part 2 – a game with 7 levels (about 20 minutes). At the end – a short reflection.</p>${prev}
+  <div class="row" style="margin-top:14px"><div><label><b>Surname and name</b></label><input id="nm" placeholder="e.g. Serikova Aidana" value="${esc(S.name||"")}"></div>
+  <div style="max-width:200px"><label><b>Class</b></label><input id="cl" placeholder="e.g. 11A" value="${esc(S.cls||"")}"></div></div>
+  <p id="err" class="bad"></p><button class="btn" onclick="enter()">Start ▸</button></div>`;
+}
+function enter(){
+  const n=$("#nm").value.trim().replace(/\s+/g," "),c=$("#cl").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(n.split(" ").length<2||n.length<4){$("#err").textContent="Please write your surname AND name.";return}
+  if(!/^\d{1,2}[A-ZА-ЯӘҒҚҢӨҰҮҺІ]?$/i.test(c)){$("#err").textContent="Please write your class, e.g. 11A.";return}
+  if(S.final){S={attempt:(S.attempt||1)+1,history:S.history||[],pending:S.pending||[],seen:S.seen}}
+  S.name=n;S.cls=c;S.attempt=S.attempt||1;S.seen=S.seen||[];save();cards(0);
+}
+
+/* ================= PART 1: FLASHCARDS ================= */
+const CARDS=[
+["INSERT","What does INSERT do? Write its general form.",null,"INSERT adds NEW rows to a table.","INSERT INTO table_name (column1, column2)\nVALUES (value1, value2);"],
+["INSERT","Add the pupil Serikova, class 11A, score 88.",1,"Student_Id is given by AUTO_INCREMENT (6), City gets DEFAULT 'Pavlodar'.","INSERT INTO Student (Surname, Class, Score)\nVALUES ('Serikova', '11A', 88);"],
+["INSERT","Add TWO pupils in one query: Ali (11B) and Dana (11A).",0,"One INSERT – several brackets of values, separated by commas.","INSERT INTO Student (Surname, Class)\nVALUES ('Ali', '11B'), ('Dana', '11A');"],
+["INSERT","Why does this give an error?\nINSERT INTO Student (Class, Score) VALUES ('11A', 70);",0,"Surname is NOT NULL – a value must be given.","INSERT INTO Student (Surname, Class, Score)\nVALUES ('Nur', '11A', 70);"],
+["INSERT","Find two mistakes:\nINSERT INTO Student (Surname, Score) VALUES (Nur, '90');",0,"Text goes in quotes: 'Nur'. Numbers go without quotes: 90.","INSERT INTO Student (Surname, Score)\nVALUES ('Nur', 90);"],
+["SELECT","Show ALL columns and ALL rows of the table.",1,"* means «all columns».","SELECT * FROM Student;"],
+["SELECT","Show only the surnames and scores.",1,"List the columns you need after SELECT, separated by commas.","SELECT Surname, Score FROM Student;"],
+["SELECT","Show the pupils of class 11A.",1,"Result: Akhmetov, Kim, Lee. WHERE chooses the rows.","SELECT * FROM Student\nWHERE Class = '11A';"],
+["SELECT","Show the pupils with a score above 80.",1,"Result: Akhmetov 85, Bekova 92, Lee 98. Comparison: > < >= <= = <>.","SELECT * FROM Student\nWHERE Score > 80;"],
+["SELECT","Show pupils of 11A whose score is at least 80.",1,"Result: Akhmetov, Lee. AND – both conditions must be true; OR – at least one.","SELECT * FROM Student\nWHERE Class = '11A' AND Score >= 80;"],
+["SELECT","Show all pupils, the best score first.",1,"Result: Lee, Bekova, Akhmetov, Omarov, Kim. ASC (default) – from low to high, DESC – from high to low.","SELECT * FROM Student\nORDER BY Score DESC;"],
+["SELECT","Show pupils whose surname starts with K.",1,"Result: Kim. % means «any characters».","SELECT * FROM Student\nWHERE Surname LIKE 'K%';"],
+["UPDATE","What does UPDATE do? Write its general form. What is dangerous?",null,"UPDATE changes EXISTING rows. Without WHERE every row is changed!","UPDATE table_name\nSET column = value\nWHERE condition;"],
+["UPDATE","Kim's score must become 75.",1,"Use the primary key in WHERE – it changes exactly one row.","UPDATE Student\nSET Score = 75\nWHERE Student_Id = 3;"],
+["UPDATE","Add 5 points to every pupil of 11B.",1,"Result: Bekova 97, Omarov 79. The new value can be calculated from the old one.","UPDATE Student\nSET Score = Score + 5\nWHERE Class = '11B';"],
+["UPDATE","Omarov moved to class 11A and to Pavlodar. Change both in one query.",1,"Several columns in SET are separated by commas.","UPDATE Student\nSET Class = '11A', City = 'Pavlodar'\nWHERE Student_Id = 4;"],
+["UPDATE","What happens after this query?\nUPDATE Student SET City = 'Almaty';",1,"There is no WHERE → ALL 5 pupils now live in Almaty! Always check WHERE before UPDATE.","-- all rows changed:\n-- Akhmetov, Bekova, Kim, Omarov, Lee → 'Almaty'"]];
+let cur=0;
+function hudP(t){$("#hud").innerHTML=`<span class="pill">${esc(S.name)} · ${esc(S.cls)}</span><span class="pill a">${t}</span>`}
+function cards(i){cur=i;hudP("Part 1 · Flashcards");const c=CARDS[i];const seen=S.seen||[];const all=CARDS.every((_,k)=>seen.includes(k));
+ $("#app").innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>Part 1 · Flashcards</h2><span class="sub">Card ${i+1} of ${CARDS.length} · opened ${seen.length}/${CARDS.length}</span></div>
+ <p class="sub">Read the task and try to answer in your head or on paper. Then press <b>Show the answer</b>.</p>
+ ${c[2]?`<details class="acc"><summary>Table Student (click to see the data)</summary><div class="in">${tableHTML()}</div></details>`:""}
+ <div class="fc-wrap"><div class="fc" id="fc"><div class="face front"><span class="tag ${c[0]}">${c[0]}</span><div class="fq">${esc(c[1].split("\n")[0])}</div>${c[1].includes("\n")?`<pre>${sqlHL(c[1].split("\n").slice(1).join("\n"))}</pre>`:""}<p class="sub" style="margin-top:18px">🤔 Think first…</p>
+ <div style="position:absolute;left:24px;right:24px;bottom:20px;text-align:center"><button class="btn" onclick="flip()">Show the answer ↻</button></div></div>
+ <div class="face back"><span class="tag ${c[0]}">${c[0]} · ANSWER</span><pre class="pop">${sqlHL(c[4])}</pre><p class="pop" style="font-weight:600">${esc(c[3])}</p>
+ <div style="text-align:center;margin-top:8px"><button onclick="unflip()">↺ Task</button></div></div></div></div>
+ <div class="dots">${CARDS.map((_,k)=>`<button class="dot ${seen.includes(k)?"seen":""} ${k==i?"cur":""}" title="Card ${k+1}" onclick="cards(${k})"></button>`).join("")}</div>
+ <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">${i>0?`<button onclick="cards(${i-1})">◂ Back</button>`:"<span></span>"}
+ ${i<CARDS.length-1?`<button class="btn" onclick="cards(${i+1})">Next card ▸</button>`:""}
+ <button class="btn green" ${all?"":"disabled"} onclick="gameMap()" title="${all?"":"Open the answer on every card first"}">Start the game ▸</button></div>
+ ${all?"":`<p class="sub" style="text-align:right;font-size:14px">The game opens after you have opened the answer on all ${CARDS.length} cards.</p>`}</div>`}
+function flip(){$("#fc").classList.add("flip");S.seen=S.seen||[];if(!S.seen.includes(cur)){S.seen.push(cur);save();setTimeout(()=>{const k=cur;const fcFlip=true;cardsKeep(k)},750)}}
+function cardsKeep(k){const y=window.scrollY;cards(k);$("#fc").style.transition="none";$("#fc").classList.add("flip");window.scrollTo(0,y)}
+function unflip(){$("#fc").style.transition="";$("#fc").classList.remove("flip")}
+
+/* ================= PART 2: GAME ================= */
+const CMD=["INSERT","SELECT","UPDATE"];
+const LEVELS=[
+{name:"Which command?",icon:"🎯",kind:"choice",intro:"Which command do you need?",items:[
+ ["A new pupil joined class 11B.",CMD,"INSERT","A new row → INSERT."],
+ ["Show the list of pupils from Astana.",CMD,"SELECT","We only look at data → SELECT."],
+ ["Omarov moved to class 11A.",CMD,"UPDATE","An existing row changes → UPDATE."],
+ ["The teacher wants to see the best scores first.",CMD,"SELECT","Sorting the output → SELECT … ORDER BY."],
+ ["There is a mistake in Lee's surname – correct it.",CMD,"UPDATE","Correcting a value → UPDATE."],
+ ["Register three new pupils at once.",CMD,"INSERT","INSERT … VALUES (…), (…), (…);"]]},
+{name:"Predict the result",icon:"🔮",kind:"choice",intro:"Look at the table Student. What will the query give?",table:true,items:[
+ ["<span class='mono'>SELECT Surname FROM Student WHERE Score &lt; 80;</span>",["Kim, Omarov","Kim","Akhmetov, Kim, Omarov","Bekova, Lee"],"Kim, Omarov","67 and 74 are less than 80."],
+ ["<span class='mono'>SELECT Surname FROM Student WHERE City = 'Pavlodar';</span>",["Akhmetov, Kim, Lee","Akhmetov, Kim","Bekova, Omarov","all 5 pupils"],"Akhmetov, Kim, Lee","Three pupils live in Pavlodar."],
+ ["<span class='mono'>SELECT Surname FROM Student WHERE Class = '11B' AND Score &gt; 80;</span>",["Bekova","Bekova, Omarov","Akhmetov, Bekova, Lee","nobody"],"Bekova","11B: Bekova 92 and Omarov 74 – only Bekova is above 80."],
+ ["<span class='mono'>SELECT Surname FROM Student WHERE City = 'Almaty' OR City = 'Astana';</span>",["Bekova, Omarov","Bekova","nobody","Omarov"],"Bekova, Omarov","OR – one of the conditions is enough."],
+ ["<span class='mono'>SELECT Surname FROM Student ORDER BY Score;</span> Which surname is in the FIRST row?",["Kim","Lee","Akhmetov","Omarov"],"Kim","ORDER BY without DESC sorts from low to high: Kim has 67."],
+ ["<span class='mono'>UPDATE Student SET Score = Score + 10 WHERE Surname = 'Kim';</span> What is Kim's score now?",["77","10","67","all scores +10"],"77","67 + 10 = 77, only Kim's row changes."]]},
+{name:"Bug hunter",icon:"🐞",kind:"choice",intro:"Each query has a bug. Choose the correct version.",items:[
+ ["<span class='mono'>INSERT INTO Student (Surname, Score) VALUES (Nur, 90);</span>",["INSERT INTO Student (Surname, Score) VALUES ('Nur', 90);","INSERT INTO Student (Surname, Score) VALUES (Nur, '90');","INSERT Student (Surname, Score) VALUES ('Nur', 90);","ADD INTO Student (Surname, Score) VALUES ('Nur', 90);"],"INSERT INTO Student (Surname, Score) VALUES ('Nur', 90);","Text values need quotes."],
+ ["<span class='mono'>SELECT Surname Score FROM Student;</span>",["SELECT Surname, Score FROM Student;","SELECT Surname AND Score FROM Student;","SELECT (Surname Score) FROM Student;","SELECT Surname; Score FROM Student;"],"SELECT Surname, Score FROM Student;","Columns are separated by commas."],
+ ["<span class='mono'>UPDATE Student Score = 80 WHERE Student_Id = 3;</span>",["UPDATE Student SET Score = 80 WHERE Student_Id = 3;","UPDATE Student WHERE Student_Id = 3 SET Score = 80;","UPDATE SET Student Score = 80 WHERE Student_Id = 3;","UPDATE Student (Score) VALUES (80);"],"UPDATE Student SET Score = 80 WHERE Student_Id = 3;","UPDATE table SET column = value WHERE …"],
+ ["The teacher wanted to change only Kim's city, but ALL cities changed:<br><span class='mono'>UPDATE Student SET City = 'Almaty';</span>",["UPDATE Student SET City = 'Almaty' WHERE Student_Id = 3;","UPDATE Student SET City = 'Almaty' AND Surname = 'Kim';","UPDATE Kim SET City = 'Almaty';","SELECT City = 'Almaty' FROM Student WHERE Student_Id = 3;"],"UPDATE Student SET City = 'Almaty' WHERE Student_Id = 3;","WHERE was missing."]]},
+{name:"Query builder",icon:"🧱",kind:"tiles",intro:"Click the blocks in the right order. 2 points on the first try, 1 point on the second.",items:[
+ ["Add the pupil Dana: class 11B, score 81.",["INSERT INTO","Student","(Surname, Class, Score)","VALUES","('Dana', '11B', 81)",";"],["SET","UPDATE","WHERE"]],
+ ["Show the surnames of the pupils of 11A.",["SELECT","Surname","FROM","Student","WHERE","Class = '11A'",";"],["INTO","VALUES","UPDATE"]],
+ ["Show all pupils, the highest score first.",["SELECT","*","FROM","Student","ORDER BY","Score","DESC",";"],["ASC","WHERE","SET"]],
+ ["Lee's score must become 100.",["UPDATE","Student","SET","Score = 100","WHERE","Surname = 'Lee'",";"],["INTO","FROM","VALUES"]],
+ ["Add 2 points to every pupil of 11A.",["UPDATE","Student","SET","Score = Score + 2","WHERE","Class = '11A'",";"],["SELECT","INSERT INTO","ORDER BY"]]]},
+{name:"Row catcher",icon:"🎣",kind:"rows",intro:"Click ALL the rows that the query returns or changes, then press Check. 2 points for a fully correct answer (one try).",items:[
+ ["SELECT * FROM Student WHERE Score >= 85;",[1,2,5],"Scores 85, 92 and 98 (85 is included: >=)."],
+ ["UPDATE Student SET City = 'Astana' WHERE Class = '11A' AND Score < 90;",[1,3],"11A AND below 90: Akhmetov 85 and Kim 67. Lee has 98."],
+ ["SELECT * FROM Student WHERE City <> 'Pavlodar';",[2,4],"<> means «not equal»: Almaty and Astana."],
+ ["UPDATE Student SET Score = 0 WHERE Surname LIKE '%ov';",[1,4],"Ends with «ov»: Akhmetov, Omarov. Bekova ends with «ova» – not changed."]]},
+{name:"Fill the gaps",icon:"🧩",kind:"blanks",intro:"Choose the right word for every box, then press Check. 1 point for each box (one try)."},
+{name:"Final: write it yourself",icon:"🏆",kind:"type",intro:"Write the full query for the table Student. 2 points on the first try, 1 point on the second.",table:true,items:[
+ ["Add the pupil Asel: class 11B, score 90.","ins","INSERT INTO Student (Surname, Class, Score) VALUES ('Asel', '11B', 90);"],
+ ["Show the surname and the score of the pupils from Pavlodar.",["SELECT SURNAME,SCORE FROM STUDENT WHERE CITY='PAVLODAR'","SELECT SCORE,SURNAME FROM STUDENT WHERE CITY='PAVLODAR'"],"SELECT Surname, Score FROM Student WHERE City = 'Pavlodar';"],
+ ["Bekova moved to Pavlodar – change her city.",["UPDATE STUDENT SET CITY='PAVLODAR' WHERE SURNAME='BEKOVA'","UPDATE STUDENT SET CITY='PAVLODAR' WHERE STUDENT_ID=2"],"UPDATE Student SET City = 'Pavlodar' WHERE Student_Id = 2;"],
+ ["Show all pupils of 11B, from the lowest score to the highest.",["SELECT * FROM STUDENT WHERE CLASS='11B' ORDER BY SCORE"],"SELECT * FROM Student WHERE Class = '11B' ORDER BY Score;"]]}];
+const BLANKS={code:`[[INSERT INTO]] Student (Surname, Class) [[VALUES]] ('Aru', '11A');
+
+[[SELECT]] Surname, Score [[FROM]] Student
+[[WHERE]] Score > 70 [[ORDER BY]] Score DESC;
+
+[[UPDATE]] Student [[SET]] Class = '11B' WHERE Student_Id = 6;`,opts:["—","INSERT INTO","VALUES","SELECT","FROM","WHERE","ORDER BY","UPDATE","SET","INTO","DELETE","GROUP BY"]};
+function maxOf(L){return L.kind=="choice"?L.items.length:L.kind=="blanks"?(BLANKS.code.match(/\[\[/g)||[]).length:L.items.length*2}
+const MAX=LEVELS.reduce((a,L)=>a+maxOf(L),0);
+function G(){if(!S.g){S.g={lv:0,it:0,pts:LEVELS.map(()=>0),streak:0,t0:Date.now(),tries:0};save()}return S.g}
+function total(){return G().pts.reduce((a,b)=>a+b,0)}
+function hud(){const g=G();const m=Math.floor((Date.now()-g.t0)/60000);$("#hud").innerHTML=`<span class="pill">${esc(S.name)} · ${esc(S.cls)}</span><span class="pill g">★ ${total()} / ${MAX}</span><span class="pill a">⏱ ${m} min</span>`}
+setInterval(()=>{if(S.g&&!S.final&&S.name&&$("#hud .pill.g"))hud()},20000);
+function stars(p){return p>=.9?"★★★":p>=.6?"★★☆":p>0?"★☆☆":"☆☆☆"}
+function gameMap(){const g=G();hud();
+ $("#app").innerHTML=`<div class="card"><h2>Part 2 · The game</h2><p class="sub">7 levels from easy to hard. Read the explanation after every answer. Total: ${MAX} points.</p>
+ <div class="map">${LEVELS.map((L,i)=>`<div class="lvl ${i<g.lv?"done":i==g.lv?"cur":"lock"}"><div class="n">LEVEL ${i+1} ${i<g.lv?"✓":i>g.lv?"🔒":""}</div><div style="font-size:26px">${L.icon}</div><div class="nm">${L.name}</div><div class="stars">${i<g.lv?stars(g.pts[i]/maxOf(L)):""}</div><div class="sub" style="font-size:13px">${i<g.lv?g.pts[i]+" / "+maxOf(L):maxOf(L)+" points"}</div></div>`).join("")}</div>
+ <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button onclick="cards(0)">◂ Flashcards</button>${g.lv<LEVELS.length?`<button class="btn" onclick="play()">${g.it>0?"Continue":"Play"} level ${g.lv+1} ▸</button>`:`<button class="btn green" onclick="reflect()">Reflection ▸</button>`}</div></div>`}
+function combo(t){const c=$("#combo");c.textContent=t;c.classList.add("show");setTimeout(()=>c.classList.remove("show"),1300)}
+function frame(L,body){const g=G();const n=L.kind=="blanks"?1:L.items.length;
+ return `<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>${L.icon} Level ${g.lv+1}: ${L.name}</h2><span class="sub">${L.kind=="blanks"?"":"Question "+(g.it+1)+" of "+n}</span></div>
+ <div class="prog"><i style="width:${(g.it/n)*100}%"></i></div><p class="sub">${L.intro}</p>${L.table?`<details class="acc" open><summary>Table Student</summary><div class="in">${tableHTML()}</div></details>`:""}${body}<div class="fb" id="fb"></div><div style="margin-top:14px;text-align:right"><button class="btn hide" id="nx" onclick="next()">Next ▸</button></div></div>`}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function play(){const g=G(),L=LEVELS[g.lv];hud();g.tries=0;save();
+ if(L.kind=="choice"){const it=L.items[g.it];const opts=shuffle(it[1].slice());
+  $("#app").innerHTML=frame(L,`<div class="q">${it[0]}</div><div class="opts" ${opts[0].length>40?'style="grid-template-columns:1fr"':""}>${opts.map(o=>`<button class="opt" data-v="${esc(o)}" onclick="pick(this)">${esc(o)}</button>`).join("")}</div>`)}
+ else if(L.kind=="tiles"){const it=L.items[g.it];const pool=shuffle(it[1].concat(it[2]));
+  $("#app").innerHTML=frame(L,`<div class="q">${esc(it[0])}</div><div class="answer" id="ans"></div><div class="tiles" id="pool">${pool.map(t=>`<button class="tile" data-t="${esc(t)}" onclick="mv(this)">${esc(t)}</button>`).join("")}</div><button class="btn" id="chk" onclick="checkTiles()">Check</button> <button onclick="play()">↺ Clear</button>`)}
+ else if(L.kind=="rows"){const it=L.items[g.it];
+  $("#app").innerHTML=frame(L,`<pre>${sqlHL(it[0])}</pre>${tableHTML(ROWS,{pick:true,id:"rt"})}<div style="margin-top:12px"><button class="btn" id="chk" onclick="checkRows()">Check</button></div>`)}
+ else if(L.kind=="blanks"){let k=0;const html=esc(BLANKS.code).replace(/\[\[(.+?)\]\]/g,(m,a)=>`<select data-a="${a}" id="b${k++}">${BLANKS.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`);
+  $("#app").innerHTML=frame(L,`<div class="codebox">${html}</div><div style="margin-top:12px"><button class="btn" id="chk" onclick="checkBlanks()">Check</button></div>`)}
+ else if(L.kind=="type"){const it=L.items[g.it];
+  $("#app").innerHTML=frame(L,`<div class="q">${esc(it[0])}</div><textarea id="ta" spellcheck="false" autocomplete="off" placeholder="Type your query here…"></textarea><div style="margin-top:10px"><button class="btn" id="chk" onclick="checkType()">Check</button></div>`);
+  const ta=$("#ta");["paste","drop"].forEach(ev=>ta.addEventListener(ev,e=>{e.preventDefault();combo("✋ Type it yourself!")}));ta.focus()}}
+function award(p,ok,why,extra){const g=G();g.pts[g.lv]+=p;
+ if(ok){g.streak++;if(g.streak>=3&&g.streak%3==0)combo("🔥 "+g.streak+" in a row!")}else g.streak=0;
+ const fb=$("#fb");fb.className="fb "+(ok?"ok":"no");fb.innerHTML=(ok?"✓ Correct! +"+p:"✗ Not this time.")+(extra?`<div class="why">${extra}</div>`:"")+(why?`<div class="why">${why}</div>`:"");
+ $("#nx").classList.remove("hide");save();hud()}
+function pick(b){const g=G(),it=LEVELS[g.lv].items[g.it];document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.v==it[2])x.classList.add("right")});
+ const ok=b.dataset.v==it[2];if(!ok)b.classList.add("wrong");award(ok?1:0,ok,it[3],ok?"":"Right answer: <b class='mono'>"+esc(it[2])+"</b>")}
+function mv(b){const a=$("#ans"),p=$("#pool");(b.parentNode==p?a:p).appendChild(b)}
+function q(t){return t.join(" ").replace(" ;",";")}
+function checkTiles(){const g=G(),it=LEVELS[g.lv].items[g.it];const got=[...$("#ans").children].map(x=>x.dataset.t);const ok=got.join("|")==it[1].join("|");g.tries++;
+ const stop=()=>{$("#chk").disabled=true;document.querySelectorAll(".tile").forEach(x=>x.disabled=true)};
+ if(ok){stop();award(g.tries==1?2:1,true,"",`<span class="mono">${esc(q(it[1]))}</span>`)}
+ else if(g.tries<2){const fb=$("#fb");fb.className="fb no";fb.innerHTML="✗ Not yet – one more try! Check the order of the blocks.";save()}
+ else{stop();award(0,false,"","Right query: <b class='mono'>"+esc(q(it[1]))+"</b>")}}
+function tog(tr){if($("#chk")&&!$("#chk").disabled)tr.classList.toggle("sel")}
+function checkRows(){const g=G(),it=LEVELS[g.lv].items[g.it];const sel=[...document.querySelectorAll("#rt tr.sel")].map(r=>+r.dataset.id);
+ const ok=sel.length==it[1].length&&it[1].every(x=>sel.includes(x));$("#chk").disabled=true;
+ document.querySelectorAll("#rt tr[data-id]").forEach(r=>{const id=+r.dataset.id,want=it[1].includes(id),s=r.classList.contains("sel");r.classList.remove("sel");if(want&&s)r.classList.add("good");else if(want)r.classList.add("miss");else if(s)r.classList.add("badr")});
+ award(ok?2:0,ok,it[2],ok?"":"Green/yellow = right rows (yellow – you missed them), red = wrong choice.")}
+function checkBlanks(){let r=0,n=0;document.querySelectorAll("select").forEach(s=>{n++;s.disabled=true;if(s.value==s.dataset.a){r++;s.classList.add("r")}else{s.classList.add("w");s.insertAdjacentHTML("afterend",`<span class="ok"> ${esc(s.dataset.a)}</span>`)}});
+ $("#chk").disabled=true;award(r,r==n,"","You got "+r+" of "+n+".")}
+function norm(s){return s.toUpperCase().replace(/[“”"‘’`]/g,"'").replace(/\s+/g," ").replace(/\s*([(),=;<>*+])\s*/g,"$1").replace(/;+$/,"").replace(/ ASC$/,"").trim()}
+function insOK(v){const m=norm(v).match(/^INSERT INTO STUDENT\((.+)\)VALUES\((.+)\)$/);if(!m)return false;const c=m[1].split(","),x=m[2].split(",");if(c.length!=x.length)return false;
+ const want={SURNAME:"'ASEL'",CLASS:"'11B'",SCORE:"90"};const got={};c.forEach((k,i)=>got[k]=x[i]);return Object.keys(want).every(k=>got[k]===want[k])&&c.length==3}
+function checkType(){const g=G(),it=LEVELS[g.lv].items[g.it];const v=$("#ta").value;if(!v.trim())return;
+ const ok=it[1]=="ins"?insOK(v):it[1].map(norm).includes(norm(v));g.tries++;
+ if(ok){$("#chk").disabled=true;$("#ta").readOnly=true;award(g.tries==1?2:1,true,"","")}
+ else if(g.tries<2){const fb=$("#fb");fb.className="fb no";fb.innerHTML="✗ Not yet – one more try! Check keywords, names, quotes and commas.";save()}
+ else{$("#chk").disabled=true;$("#ta").readOnly=true;award(0,false,"","Right query: <b class='mono'>"+esc(it[2])+"</b>")}}
+function next(){const g=G(),L=LEVELS[g.lv];const n=L.kind=="blanks"?1:L.items.length;g.it++;
+ if(L.kind=="blanks"||g.it>=n){g.it=0;g.lv++;save();if(g.lv>=LEVELS.length)return reflect();levelDone(g.lv-1)}else{save();play()}}
+function levelDone(i){const L=LEVELS[i];hud();
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">${L.icon}</div><h2>Level ${i+1} complete!</h2><div class="stars" style="font-size:36px">${stars(G().pts[i]/maxOf(L))}</div><p class="big" style="font-size:40px">${G().pts[i]} / ${maxOf(L)}</p><button class="btn" onclick="gameMap()">Level map ▸</button></div>`}
+
+/* ================= REFLECTION ================= */
+let conf=[0,0,0];
+function reflect(){if(S.final)return showResult();hud();conf=[0,0,0];
+ $("#app").innerHTML=`<div class="card"><h2>🪞 Reflection</h2><p class="sub">Your score: <b>${total()} / ${MAX}</b>. Answer honestly – it helps your teacher. Then press Finish.</p>
+ <p><b>1. What did I learn today?</b> (one or two sentences)</p><textarea id="r1" maxlength="300"></textarea>
+ <p><b>2. What was difficult or is still not clear?</b></p><textarea id="r2" maxlength="300"></textarea>
+ <p><b>3. How sure am I that I can use each command? (1 – not sure, 5 – very sure)</b></p>
+ ${CMD.map((c,i)=>`<div class="row" style="align-items:center;margin-bottom:8px"><div style="max-width:110px"><span class="tag ${c}">${c}</span></div><div class="conf" id="cf${i}">${[1,2,3,4,5].map(v=>`<button onclick="setConf(${i},${v})">${v}</button>`).join("")}</div></div>`).join("")}
+ <p id="rerr" class="bad"></p><button class="btn green" onclick="finish()">Finish and send ▸</button></div>`}
+function setConf(i,v){conf[i]=v;document.querySelectorAll("#cf"+i+" button").forEach((b,k)=>b.classList.toggle("on",k+1==v))}
+
+/* ================= RESULT ================= */
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function finish(){const g=G();if(!S.final){
+ const r1=$("#r1").value.trim(),r2=$("#r2").value.trim();
+ if(r1.length<10){$("#rerr").textContent="Question 1: please write at least one full sentence.";return}
+ if(r2.length<3){$("#rerr").textContent="Question 2: please write something (e.g. «nothing» if all was clear).";return}
+ if(conf.includes(0)){$("#rerr").textContent="Question 3: choose a number for INSERT, SELECT and UPDATE.";return}
+ const sc=total();
+ S.final={name:S.name,cls:S.cls,score:sc,max:MAX,pct:Math.round(sc*100/MAX),levels:g.pts.slice(),time:Math.round((Date.now()-g.t0)/60000),date:new Date().toISOString(),attempt:S.attempt||1,topic:TOPIC,refl:{learned:r1,hard:r2,conf:conf.slice()}};
+ const j=JSON.stringify(S.final);S.final.code="SQT2."+b64(j+"|"+fnv(j+"sqt2-dml"));
+ S.history=(S.history||[]).concat([S.final]);S.pending=(S.pending||[]).concat([S.final]);save()}
+ sendPending();showResult()}
+async function sendPending(){const url=window.CONFIG&&CONFIG.SHEET_URL;if(!url||!(S.pending||[]).length){upd();return}
+ const left=[];for(const r of S.pending){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)})}catch(e){left.push(r)}}
+ S.pending=left;save();upd()}
+function upd(){const el=$("#sendst");if(!el)return;const url=window.CONFIG&&CONFIG.SHEET_URL;
+ el.innerHTML=!url?"Saved on this computer. Show the result code to your teacher.":(S.pending||[]).length?"⚠ Not sent yet (no internet?). <button onclick='sendPending()'>Send again</button>":"✓ Your result and reflection were sent to the teacher and saved on this computer."}
+function showResult(){const f=S.final;hud();
+ const lv=LEVELS.map((L,i)=>`<tr><td>${L.icon} ${L.name}</td><td>${f.levels[i]} / ${maxOf(L)}</td><td class="stars">${stars(f.levels[i]/maxOf(L))}</td></tr>`).join("");
+ const msg=f.pct>=85?"Excellent! You can use INSERT, SELECT and UPDATE.":f.pct>=65?"Good work! Repeat the levels with fewer stars.":f.pct>=40?"Not bad – look through the flashcards again.":"Please study the flashcards again and ask your teacher for help.";
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">🏆</div><h2>${esc(f.name)} · ${esc(f.cls)}</h2><div class="big">${f.score} / ${f.max}</div><p style="font-size:20px;font-weight:700">${f.pct}% · ${f.time} min</p><p>${msg}</p><p id="sendst" class="ok"></p></div>
+ <div class="card"><h3>Your levels</h3><table class="res" style="width:100%;border-collapse:collapse"><tr><th>Level</th><th>Points</th><th>Stars</th></tr>${lv}</table>
+ <h3 style="margin-top:16px">Result code (backup)</h3><p class="sub">If the teacher asks, copy this code and send it.</p><textarea readonly style="min-height:60px" onclick="this.select()">${f.code}</textarea>
+ <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button onclick="cards(0)">Look at the flashcards again</button><button onclick="S.g=null;S.name='';start()">New attempt</button></div></div>`;upd()}
+
+if(S.pending&&S.pending.length)setTimeout(sendPending,1500);
+if(S.final&&S.name)showResult();else if(S.g&&S.name){S.g.lv<LEVELS.length?gameMap():reflect()}else start();
+</script>
+</body>
+</html>
