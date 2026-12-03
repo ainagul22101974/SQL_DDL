@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Quest · Data types and constraints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#0b1b3a;--muted:#4a5878;--line:#d5dcea;--blue:#1d4ed8;--blue2:#e8efff;--green:#15803d;--green2:#e3f6ea;--red:#b91c1c;--red2:#fde8e8;--amber:#b45309;--amber2:#fff4dc;--violet:#6d28d9;--violet2:#efe8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1060px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px}.logo b{color:var(--blue)}
+.hud{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--blue2);color:var(--blue);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.pill.g{background:var(--green2);color:var(--green)}.pill.a{background:var(--amber2);color:var(--amber)}
+main{max-width:1060px;margin:auto;padding:22px 18px 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:22px;margin:0 0 12px}h3{margin:0 0 8px;font-size:18px}
+.sub{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;font-weight:600}
+button:hover{border-color:var(--blue)}
+.btn{background:var(--blue);color:#fff;border-color:var(--blue)}.btn:hover{background:#163fb3}
+.btn.green{background:var(--green);border-color:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:12px;width:100%;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.tcard .t{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--blue);font-size:18px}
+.ex{background:#f1f4fa;border-radius:8px;padding:2px 8px;font-family:"JetBrains Mono",monospace;font-size:14px}
+pre{background:#0b1b3a;color:#e9eefb;border-radius:12px;padding:14px 16px;overflow:auto;font:14px/1.6 "JetBrains Mono",monospace;margin:8px 0}
+pre .k{color:#8ab4ff;font-weight:700}pre .s{color:#9be7b0}pre .c{color:#a3acc2}
+.acc{border:2px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
+.acc>summary{padding:12px 16px;cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+.acc>summary::before{content:"▸";color:var(--blue)}.acc[open]>summary::before{content:"▾"}
+.acc .in{padding:0 16px 14px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.schema{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.tbl{border:2px solid var(--ink);border-radius:10px;min-width:220px;background:#fff;overflow:hidden}
+.tbl .h{background:var(--ink);color:#fff;padding:6px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.tbl .c{padding:5px 10px;border-top:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:14px}
+.c.new{background:var(--green2);color:var(--green);font-weight:700}.c.del{background:var(--red2);color:var(--red);text-decoration:line-through}.c.chg{background:var(--amber2);color:var(--amber);font-weight:700}
+.arrow{font-size:28px;color:var(--muted);flex:0 0 auto!important;min-width:0!important}
+table.data{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:14px}
+table.data th{background:var(--ink);color:#fff;padding:7px 10px;text-align:left}
+table.data td{border:1px solid var(--line);padding:6px 10px;transition:all .5s}
+tr.gone td{background:var(--red2);color:var(--red);opacity:.0}
+.fade{transition:opacity .6s,transform .6s}.fade.out{opacity:0;transform:scale(.95)}
+/* game */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lvl{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left}
+.lvl .n{font-size:13px;color:var(--muted);font-weight:700}.lvl .nm{font-weight:800;margin:2px 0}
+.lvl.lock{opacity:.5}.lvl.done{border-color:var(--green);background:var(--green2)}.lvl.cur{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
+.stars{color:#e0a100;letter-spacing:2px}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}.prog i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.q{font-size:19px;font-weight:600;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.opt{text-align:left;font-family:"JetBrains Mono",monospace;font-size:15px}
+.opt.right{background:var(--green2);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:var(--red2);border-color:var(--red);color:var(--red)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:var(--green2);color:var(--green)}.fb.no{display:block;background:var(--red2);color:var(--red)}
+.fb .why{color:var(--ink);font-weight:400;margin-top:4px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{font-family:"JetBrains Mono",monospace;font-weight:700;padding:8px 12px;border-radius:10px;border:2px solid var(--blue);background:var(--blue2);color:var(--blue)}
+.answer{min-height:58px;border:2px dashed var(--blue);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;background:#fff}
+.answer .tile{background:#fff}
+select{font:700 14px "JetBrains Mono",monospace;padding:3px 6px;border:2px solid var(--blue);border-radius:8px;color:var(--blue);background:var(--blue2)}
+select.r{border-color:var(--green);color:var(--green);background:var(--green2)}select.w{border-color:var(--red);color:var(--red);background:var(--red2)}
+.codebox{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;font:15px/2.1 "JetBrains Mono",monospace;white-space:pre-wrap}
+textarea{width:100%;min-height:80px;font:15px "JetBrains Mono",monospace;padding:12px;border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+.combo{position:fixed;right:20px;bottom:20px;background:var(--amber);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;transform:translateY(150%);opacity:0;transition:all .3s}
+.combo.show{transform:none;opacity:1}
+.big{font-size:56px;font-weight:800;color:var(--blue);line-height:1}
+.res td,.res th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.hide{display:none!important}
+.note{background:var(--amber2);border-left:5px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
+@media(max-width:600px){h1{font-size:24px}.q{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo">SQL <b>Quest</b> · Data types &amp; constraints</div>
+<div class="hud" id="hud"></div></div></header>
+<main id="app"></main>
+<div class="combo" id="combo"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="sqlquest-types-v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+function sqlHL(t){return esc(t).replace(/('[^']*')/g,'<span class="s">$1</span>').replace(/\b(CREATE|TABLE|INT|DECIMAL|VARCHAR|CHAR|DATE|BOOLEAN|PRIMARY|KEY|NOT|NULL|UNIQUE|DEFAULT|AUTO_INCREMENT|FOREIGN|REFERENCES|ALTER|ADD|DROP|COLUMN|MODIFY|CHANGE|RENAME|TO|TRUNCATE|DELETE|FROM|WHERE|INSERT|INTO|VALUES|SELECT|TRUE|FALSE)\b/g,'<span class="k">$1</span>').replace(/(--[^\n]*)/g,'<span class="c">$1</span>')}
+
+/* ================= START ================= */
+function start(){
+  $("#hud").innerHTML="";
+  const prev=S.final?`<div class="note">You already finished this quest: <b>${S.final.score}/${S.final.max}</b> (${S.final.pct}%). You can look at your result or start again – a new attempt will also be sent to the teacher.</div><button onclick="showResult()">My result</button> `:"";
+  $("#app").innerHTML=`<div class="card"><h1>Data types &amp; constraints</h1>
+  <p class="sub">Part 1 – look at examples (about 7 minutes). Part 2 – a game with 7 levels from easy to hard (about 20 minutes).</p>
+  ${prev}
+  <div class="row" style="margin-top:14px"><div><label><b>Surname and name</b></label><input id="nm" placeholder="e.g. Serikova Aidana" value="${esc(S.name||"")}"></div>
+  <div style="max-width:200px"><label><b>Class</b></label><input id="cl" placeholder="e.g. 11A" value="${esc(S.cls||"")}"></div></div>
+  <p id="err" class="bad"></p>
+  <button class="btn" onclick="enter()">Start ▸</button></div>`;
+}
+function enter(){
+  const n=$("#nm").value.trim().replace(/\s+/g," "),c=$("#cl").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(n.split(" ").length<2||n.length<4){$("#err").textContent="Please write your surname AND name.";return}
+  if(!/^\d{1,2}[A-ZА-ЯӘҒҚҢӨҰҮҺІ]?$/i.test(c)){$("#err").textContent="Please write your class, e.g. 11A.";return}
+  if(S.final){S={attempt:(S.attempt||1)+1,history:S.history||[],pending:S.pending||[]}}
+  S.name=n;S.cls=c;S.attempt=S.attempt||1;save();learn(0);
+}
+
+/* ================= PART 1: LEARN ================= */
+const TYPES=[["INT","whole numbers","42","Bed_Count INT","No decimals. Use it for counts, ids, ages."],
+["DECIMAL(8,2)","numbers with decimals","2499.90","Salary DECIMAL(8,2)","8 digits in total, 2 after the point → biggest value 999999.99. Exact – good for money."],
+["VARCHAR(n)","text up to n characters","'Aru'","Surname VARCHAR(30)","Length can change: 'Aru' uses 3 characters. Longer than n → error."],
+["CHAR(n)","text of exactly n characters","'KZ'","Country CHAR(2)","Always n characters: codes, IIN (CHAR(12)). Phone numbers are text too!"],
+["DATE","date YYYY-MM-DD","'2026-12-01'","Birth_Date DATE","Year–month–day in quotes. '01.12.2026' is the wrong format."],
+["BOOLEAN","TRUE / FALSE","TRUE","Is_Insured BOOLEAN","Only two values. MySQL stores TRUE as 1 and FALSE as 0."]];
+const CONS=[["PRIMARY KEY","identifies each row: unique, never NULL; only one per table","Doctor_Id INT PRIMARY KEY","INSERT INTO Doctor (Doctor_Id, Surname) VALUES (1, 'Lee');  -- id 1 already exists","Duplicate entry '1' for key 'PRIMARY'"],
+["NOT NULL","a value must be given","Surname VARCHAR(30) NOT NULL","INSERT INTO Doctor (Doctor_Id) VALUES (7);  -- no surname","Field 'Surname' doesn't have a default value"],
+["UNIQUE","no two rows have the same value","Email VARCHAR(60) UNIQUE","INSERT INTO Doctor (Surname, Email) VALUES ('Kim', 'aru@med.kz');  -- e-mail already used","Duplicate entry 'aru@med.kz' for key 'Email'"],
+["DEFAULT v","value used if none is given","City VARCHAR(30) DEFAULT 'Pavlodar'","INSERT INTO Doctor (Surname) VALUES ('Omarov');","✓ works: City becomes 'Pavlodar'"],
+["AUTO_INCREMENT","1, 2, 3… added automatically","Doctor_Id INT AUTO_INCREMENT PRIMARY KEY","INSERT INTO Doctor (Surname) VALUES ('Bekova');","✓ works: Doctor_Id is given automatically (next number)"],
+["FOREIGN KEY … REFERENCES","links to the primary key of another table","FOREIGN KEY (Hospital_Id) REFERENCES Hospital(Hospital_Id)","INSERT INTO Doctor (Surname, Hospital_Id) VALUES ('Lee', 99);  -- no hospital 99","Cannot add or update a child row: a foreign key constraint fails"],
+["Composite key","several columns together form the primary key","PRIMARY KEY (Student_Id, Course_Id)","INSERT INTO Enrolment VALUES (5, 2);  -- pair (5,2) already exists","Duplicate entry '5-2' for key 'PRIMARY'  (but (5,3) is OK)"]];
+const BASEH=["Hospital_Id INT  PK","Name VARCHAR(50)","Address VARCHAR(100)","Bed_Count INT"];
+const ALTERS=[["add a column","ALTER TABLE Hospital ADD Phone VARCHAR(20);","Hospital",BASEH,[...BASEH.map(x=>[x]),["Phone VARCHAR(20)","new"]]],
+["delete a column","ALTER TABLE Hospital DROP COLUMN Bed_Count;","Hospital",BASEH,[[BASEH[0]],[BASEH[1]],[BASEH[2]],[BASEH[3],"del"]]],
+["change a data type","ALTER TABLE Hospital MODIFY Address VARCHAR(150);","Hospital",BASEH,[[BASEH[0]],[BASEH[1]],["Address VARCHAR(150)","chg"],[BASEH[3]]]],
+["rename a column","ALTER TABLE Doctor CHANGE Salary Pay DECIMAL(8,2);","Doctor",["Doctor_Id INT  PK","Surname VARCHAR(30)","Salary DECIMAL(8,2)","Hospital_Id INT"],[["Doctor_Id INT  PK"],["Surname VARCHAR(30)"],["Pay DECIMAL(8,2)","chg"],["Hospital_Id INT"]]],
+["rename the table","RENAME TABLE Doctor TO Doctors;","Doctor",["Doctor_Id INT  PK","Surname VARCHAR(30)"],[["Doctor_Id INT  PK"],["Surname VARCHAR(30)"]],"Doctors"],
+["add a foreign key","ALTER TABLE Doctor ADD FOREIGN KEY (Hospital_Id) REFERENCES Hospital(Hospital_Id);","Doctor",["Doctor_Id INT  PK","Surname VARCHAR(30)","Hospital_Id INT"],[["Doctor_Id INT  PK"],["Surname VARCHAR(30)"],["Hospital_Id INT  FK → Hospital","new"]]]];
+const DOCS=[[1,"Akhmetov",450000.00,2],[2,"Bekova",380000.50,4],[3,"Kim",510000.00,1],[4,"Omarov",395000.00,4],[5,"Lee",420000.00,2]];
+let altSel=0;
+function learn(t){
+  $("#hud").innerHTML=`<span class="pill">${esc(S.name)} · ${esc(S.cls)}</span><span class="pill a">Part 1 · Examples</span>`;
+  const tabs=["Data types","Constraints","ALTER TABLE","DROP · TRUNCATE · DELETE"];
+  let h=`<div class="card"><h2>Part 1 · See how it works</h2><div class="tabs">${tabs.map((x,i)=>`<button class="tab ${i==t?"on":""}" onclick="learn(${i})">${i+1}. ${x}</button>`).join("")}</div><div id="lp"></div>
+  <div style="display:flex;justify-content:space-between;margin-top:18px;gap:10px;flex-wrap:wrap">${t>0?`<button onclick="learn(${t-1})">◂ Back</button>`:"<span></span>"}${t<3?`<button class="btn" onclick="learn(${t+1})">Next ▸</button>`:`<button class="btn green" onclick="gameMap()">I'm ready – start the game ▸</button>`}</div></div>`;
+  $("#app").innerHTML=h;const lp=$("#lp");
+  if(t==0){
+    lp.innerHTML=`<p class="sub">Each column of a table has a data type. Read the card: what it stores, an example value and how a column is declared.</p><div class="grid">${TYPES.map(x=>`<div class="tcard"><div class="t">${x[0]}</div><div>${x[1]}</div><div style="margin:6px 0">Example: <span class="ex">${esc(x[2])}</span></div><pre style="margin:6px 0">${sqlHL(x[3])}</pre><div class="sub" style="font-size:14px">${x[4]}</div></div>`).join("")}</div>
+    <h3 style="margin-top:18px">Together in one table</h3><pre>${sqlHL(`CREATE TABLE Patient (
+  Patient_Id  INT,
+  Surname     VARCHAR(30),
+  IIN         CHAR(12),
+  Birth_Date  DATE,
+  Bill        DECIMAL(8,2),
+  Is_Insured  BOOLEAN
+);
+INSERT INTO Patient VALUES (1, 'Akhmetov', '040315550123', '2004-03-15', 2499.90, TRUE);`)}</pre>`;
+  }else if(t==1){
+    lp.innerHTML=`<p class="sub">A constraint is a rule for a column. Open each rule: see how it is written, and what happens when someone breaks it.</p>
+    <pre>${sqlHL(`CREATE TABLE Doctor (
+  Doctor_Id    INT AUTO_INCREMENT PRIMARY KEY,
+  Surname      VARCHAR(30) NOT NULL,
+  Email        VARCHAR(60) UNIQUE,
+  City         VARCHAR(30) DEFAULT 'Pavlodar',
+  Hospital_Id  INT,
+  FOREIGN KEY (Hospital_Id) REFERENCES Hospital(Hospital_Id)
+);`)}</pre>${CONS.map((c,i)=>`<details class="acc" ${i==0?"open":""}><summary><span class="mono" style="color:var(--blue)">${esc(c[0])}</span> – ${esc(c[1])}</summary><div class="in"><b>How to write it:</b><pre>${sqlHL(c[2])}</pre><b>Test:</b><pre>${sqlHL(c[3])}</pre><div class="${c[4].startsWith("✓")?"ok":"bad"}">${c[4].startsWith("✓")?"":"✗ Error: "}${esc(c[4])}</div></div></details>`).join("")}`;
+  }else if(t==2){
+    lp.innerHTML=`<p class="sub">ALTER TABLE changes an existing table. Click a task to see the query and how the table structure changes.</p><div class="tabs" id="alts"></div><div id="altv"></div>`;
+    drawAlt();
+  }else{
+    lp.innerHTML=`<p class="sub">Three commands remove data – but different amounts. Press a command and watch the Doctor table.</p>
+    <div class="tabs"><button onclick="rm('del')"><span class="mono">DELETE FROM Doctor WHERE Hospital_Id = 4;</span></button><button onclick="rm('tr')"><span class="mono">TRUNCATE TABLE Doctor;</span></button><button onclick="rm('dr')"><span class="mono">DROP TABLE Doctor;</span></button><button onclick="rm('reset')">↺ Reset</button></div>
+    <div id="rmv"></div><div id="rmx" class="note">Press a command.</div>
+    <table class="data" style="margin-top:10px"><tr><th>Command</th><th>Type</th><th>What it removes</th></tr>
+    <tr><td>DROP TABLE</td><td>DDL</td><td>the whole table: structure and data</td></tr><tr><td>TRUNCATE TABLE</td><td>DDL</td><td>all rows; the empty table stays, AUTO_INCREMENT restarts at 1</td></tr><tr><td>DELETE FROM … WHERE</td><td>DML</td><td>only the rows that match WHERE</td></tr></table>`;
+    rm('reset');
+  }
+}
+function drawAlt(){
+  $("#alts").innerHTML=ALTERS.map((a,i)=>`<button class="tab ${i==altSel?"on":""}" onclick="altSel=${i};drawAlt()">${a[0]}</button>`).join("");
+  const a=ALTERS[altSel];
+  $("#altv").innerHTML=`<pre>${sqlHL(a[1])}</pre><div class="schema"><div class="tbl"><div class="h">${a[2]}</div>${a[3].map(c=>`<div class="c">${esc(c)}</div>`).join("")}</div><div class="arrow">➜</div><div class="tbl"><div class="h" ${a[5]?'style="background:var(--amber)"':""}>${a[5]||a[2]}</div>${a[4].map(c=>`<div class="c ${c[1]||""}">${esc(c[0])}</div>`).join("")}</div></div>`;
+}
+function rm(k){
+  const v=$("#rmv"),x=$("#rmx");
+  const tbl=rows=>`<div class="fade" id="dt"><div class="mono" style="font-weight:700;margin:6px 0">Doctor</div><table class="data"><tr><th>Doctor_Id</th><th>Surname</th><th>Salary</th><th>Hospital_Id</th></tr>${rows.map(r=>`<tr data-h="${r[3]}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].toFixed(2)}</td><td>${r[3]}</td></tr>`).join("")||`<tr><td colspan="4" style="color:var(--muted)">(no rows)</td></tr>`}</table></div>`;
+  if(k=="reset"){v.innerHTML=tbl(DOCS);x.innerHTML="Press a command.";return}
+  if(!$("#dt")){v.innerHTML=tbl(DOCS)}
+  if(k=="del"){document.querySelectorAll('#dt tr[data-h="4"]').forEach(r=>{r.classList.add("gone")});x.innerHTML="<b>DELETE (DML)</b> removed only the rows where Hospital_Id = 4 (Bekova, Omarov). Other rows and the table stay.";setTimeout(()=>{v.innerHTML=tbl(DOCS.filter(r=>r[3]!=4))},700)}
+  if(k=="tr"){document.querySelectorAll('#dt tr[data-h]').forEach(r=>r.classList.add("gone"));x.innerHTML="<b>TRUNCATE (DDL)</b> removed ALL rows. The empty table stays. The next new doctor gets Doctor_Id = 1.";setTimeout(()=>{v.innerHTML=tbl([])},700)}
+  if(k=="dr"){$("#dt").classList.add("out");x.innerHTML="<b>DROP (DDL)</b> removed the whole table – structure and data. <span class='mono'>SELECT * FROM Doctor;</span> → Error: Table 'Doctor' doesn't exist.";setTimeout(()=>{v.innerHTML='<div class="mono bad" style="padding:20px 0">Table \'Doctor\' doesn\'t exist</div>'},650)}
+}
+
+/* ================= PART 2: GAME ================= */
+const TYPEOPTS=["INT","DECIMAL(8,2)","VARCHAR(50)","CHAR(2)","DATE","BOOLEAN"];
+const CONOPTS=["PRIMARY KEY","NOT NULL","UNIQUE","DEFAULT","AUTO_INCREMENT","FOREIGN KEY","Composite PRIMARY KEY"];
+const PATIENT=`CREATE TABLE Patient (
+  Patient_Id  INT AUTO_INCREMENT PRIMARY KEY,
+  Surname     VARCHAR(30) NOT NULL,
+  IIN         CHAR(12) UNIQUE,
+  Birth_Date  DATE,
+  City        VARCHAR(30) DEFAULT 'Pavlodar'
+);
+-- already in the table:
+-- (1, 'Akhmetov', '040315550123', '2004-03-15', 'Pavlodar')`;
+const DOCTBL=`<table class="data" style="margin-bottom:12px"><tr><th>Doctor_Id</th><th>Surname</th><th>Hospital_Id</th></tr><tr><td>1</td><td>Akhmetov</td><td>2</td></tr><tr><td>2</td><td>Bekova</td><td>4</td></tr><tr><td>3</td><td>Kim</td><td>1</td></tr><tr><td>4</td><td>Omarov</td><td>4</td></tr></table>`;
+const LEVELS=[
+{name:"Type detective",icon:"🔎",kind:"choice",intro:"Choose the best data type for each value.",items:[
+ ["Number of students in a class: <span class='ex'>28</span>",TYPEOPTS,"INT","A whole number → INT."],
+ ["Price of a laptop: <span class='ex'>349990.50</span>",TYPEOPTS,"DECIMAL(8,2)","Money with 2 decimals → DECIMAL(8,2)."],
+ ["Student's surname: <span class='ex'>'Serikova'</span>",TYPEOPTS,"VARCHAR(50)","Text of different length → VARCHAR."],
+ ["Country code: <span class='ex'>'KZ'</span>",TYPEOPTS,"CHAR(2)","Always exactly 2 letters → CHAR(2)."],
+ ["Date of birth: <span class='ex'>'2009-03-15'</span>",TYPEOPTS,"DATE","YYYY-MM-DD → DATE."],
+ ["Has the student paid for lunch? <span class='ex'>TRUE</span>",TYPEOPTS,"BOOLEAN","Only yes/no → BOOLEAN."],
+ ["Phone number: <span class='ex'>'+77011234567'</span>",TYPEOPTS,"VARCHAR(50)","Tricky! It has a '+' and we never calculate with it → text (VARCHAR), not INT."],
+ ["Temperature of a patient: <span class='ex'>36.6</span>",TYPEOPTS,"DECIMAL(8,2)","It has a decimal part → DECIMAL."]]},
+{name:"Rule match",icon:"🧩",kind:"choice",intro:"Which constraint do you need?",items:[
+ ["Student_Id must identify every student: unique and never empty.",CONOPTS,"PRIMARY KEY","Unique + never NULL + one per table = PRIMARY KEY."],
+ ["Every patient must have a surname (surnames may repeat).",CONOPTS,"NOT NULL","A value must be given, repeats are allowed → NOT NULL."],
+ ["Two users cannot register with the same e-mail.",CONOPTS,"UNIQUE","No two rows with the same value → UNIQUE."],
+ ["If no city is given, 'Pavlodar' must be stored.",CONOPTS,"DEFAULT","Value used when none is given → DEFAULT 'Pavlodar'."],
+ ["Order numbers 1, 2, 3… must be created by the database itself.",CONOPTS,"AUTO_INCREMENT","AUTO_INCREMENT adds the next number automatically."],
+ ["Doctor.Hospital_Id must be an id of an existing hospital.",CONOPTS,"FOREIGN KEY","A link to the primary key of another table → FOREIGN KEY … REFERENCES."],
+ ["Enrolment(Student_Id, Course_Id): a student takes many courses, but the same pair only once.",CONOPTS,"Composite PRIMARY KEY","The pair together is unique → PRIMARY KEY (Student_Id, Course_Id)."]]},
+{name:"Will it work?",icon:"⚡",kind:"choice",intro:"Look at the table Patient. Will the INSERT work? If not – which rule is broken?",code:PATIENT,items:[
+ ["<span class='mono'>INSERT INTO Patient (Surname, IIN) VALUES ('Bekova', '050101650111');</span>",["Works","NOT NULL","UNIQUE","PRIMARY KEY","Wrong data type"],"Works","Surname is given, IIN is new. Patient_Id and City are filled automatically."],
+ ["<span class='mono'>INSERT INTO Patient (IIN, Birth_Date) VALUES ('060202650222', '2006-02-02');</span>",["Works","NOT NULL","UNIQUE","PRIMARY KEY","Wrong data type"],"NOT NULL","Surname is NOT NULL and has no default – it must be given."],
+ ["<span class='mono'>INSERT INTO Patient (Surname, IIN) VALUES ('Omarov', '040315550123');</span>",["Works","NOT NULL","UNIQUE","PRIMARY KEY","Wrong data type"],"UNIQUE","This IIN already belongs to Akhmetov."],
+ ["<span class='mono'>INSERT INTO Patient (Patient_Id, Surname) VALUES (1, 'Lee');</span>",["Works","NOT NULL","UNIQUE","PRIMARY KEY","Wrong data type"],"PRIMARY KEY","Patient_Id 1 already exists."],
+ ["<span class='mono'>INSERT INTO Patient (Surname, Birth_Date) VALUES ('Kim', '15.03.2007');</span>",["Works","NOT NULL","UNIQUE","PRIMARY KEY","Wrong data type"],"Wrong data type","DATE needs 'YYYY-MM-DD' → '2007-03-15'."],
+ ["After the first INSERT (Bekova) worked, what are her Patient_Id and City?",["2 and 'Pavlodar'","1 and NULL","2 and NULL","NULL and 'Pavlodar'"],"2 and 'Pavlodar'","AUTO_INCREMENT gives the next number 2; DEFAULT gives 'Pavlodar'."]]},
+{name:"Query builder",icon:"🧱",kind:"tiles",intro:"Click the blocks in the right order to build the query. 2 points on the first try, 1 point on the second.",items:[
+ ["Add a column Phone VARCHAR(20) to the table Hospital.",["ALTER TABLE","Hospital","ADD","Phone","VARCHAR(20)",";"],["DROP","MODIFY","UPDATE"]],
+ ["Delete the column Bed_Count from Hospital.",["ALTER TABLE","Hospital","DROP COLUMN","Bed_Count",";"],["DELETE","ADD","FROM"]],
+ ["Change the data type of Address in Hospital to VARCHAR(150).",["ALTER TABLE","Hospital","MODIFY","Address","VARCHAR(150)",";"],["CHANGE","UPDATE","SET"]],
+ ["In Doctor, rename the column Salary to Pay (type DECIMAL(8,2)).",["ALTER TABLE","Doctor","CHANGE","Salary","Pay","DECIMAL(8,2)",";"],["RENAME","TO","MODIFY"]],
+ ["Rename the table Doctor to Doctors.",["RENAME TABLE","Doctor","TO","Doctors",";"],["ALTER TABLE","CHANGE","AS"]]]},
+{name:"Clean-up crew",icon:"🧹",kind:"choice",intro:"DROP, TRUNCATE or DELETE? Look at the Doctor table.",html:DOCTBL,items:[
+ ["Remove ONLY the doctors of hospital 4. The other doctors must stay.",["DROP TABLE Doctor;","TRUNCATE TABLE Doctor;","DELETE FROM Doctor WHERE Hospital_Id = 4;"],"DELETE FROM Doctor WHERE Hospital_Id = 4;","Only rows that match WHERE → DELETE."],
+ ["New year: remove all doctors, keep the empty table, ids must start again from 1.",["DROP TABLE Doctor;","TRUNCATE TABLE Doctor;","DELETE FROM Doctor WHERE Hospital_Id = 4;"],"TRUNCATE TABLE Doctor;","All rows, table stays, AUTO_INCREMENT restarts → TRUNCATE."],
+ ["The table is not needed any more – remove it completely.",["DROP TABLE Doctor;","TRUNCATE TABLE Doctor;","DELETE FROM Doctor WHERE Hospital_Id = 4;"],"DROP TABLE Doctor;","Structure and data → DROP."],
+ ["After <span class='mono'>DELETE FROM Doctor WHERE Hospital_Id = 4;</span> how many rows are left?",["0","2","3","4"],"2","Bekova and Omarov (hospital 4) are deleted → Akhmetov and Kim stay."],
+ ["After <span class='mono'>TRUNCATE TABLE Doctor;</span> a new doctor is added. His Doctor_Id is…",["1","5","NULL","error"],"1","TRUNCATE restarts AUTO_INCREMENT at 1."],
+ ["Which of the three commands is DML (not DDL)?",["DROP","TRUNCATE","DELETE"],"DELETE","DELETE works with data rows → DML. DROP and TRUNCATE are DDL."]]},
+{name:"Boss: build a table",icon:"🏰",kind:"blanks",intro:"Complete the table Enrolment. Choose the right word in each box, then press Check. 1 point for each box (one try)."},
+{name:"Final: write it yourself",icon:"🏆",kind:"type",intro:"Write the full MySQL query. 2 points on the first try, 1 point on the second try.",items:[
+ ["In the table Student, add a column Email of type VARCHAR(100).",["ALTER TABLE STUDENT ADD EMAIL VARCHAR(100)"],"ALTER TABLE Student ADD Email VARCHAR(100);"],
+ ["Make Hospital_Id in Doctor a foreign key that references Hospital(Hospital_Id).",["ALTER TABLE DOCTOR ADD FOREIGN KEY(HOSPITAL_ID)REFERENCES HOSPITAL(HOSPITAL_ID)"],"ALTER TABLE Doctor ADD FOREIGN KEY (Hospital_Id) REFERENCES Hospital(Hospital_Id);"],
+ ["Delete only the patients from Almaty (table Patient, column City).",["DELETE FROM PATIENT WHERE CITY='ALMATY'"],"DELETE FROM Patient WHERE City = 'Almaty';"]]}];
+const BLANKS={code:`CREATE TABLE Enrolment (
+  Student_Id  INT NOT NULL,
+  Course_Id   INT NOT NULL,
+  Enrol_Date  [[DATE]],
+  Fee         [[DECIMAL(8,2)]] [[DEFAULT]] 0,
+  Paid        [[BOOLEAN]],
+  [[PRIMARY KEY]] (Student_Id, Course_Id),
+  [[FOREIGN KEY]] (Student_Id) [[REFERENCES]] Student(Student_Id)
+);`,opts:["—","DATE","DECIMAL(8,2)","BOOLEAN","VARCHAR(10)","DEFAULT","UNIQUE","PRIMARY KEY","FOREIGN KEY","REFERENCES","NOT NULL"]};
+function maxOf(L){return L.kind=="choice"?L.items.length:L.kind=="blanks"?(BLANKS.code.match(/\[\[/g)||[]).length:L.items.length*2}
+const MAX=LEVELS.reduce((a,L)=>a+maxOf(L),0);
+function G(){if(!S.g){S.g={lv:0,it:0,pts:LEVELS.map(()=>0),streak:0,t0:Date.now(),tries:0};save()}return S.g}
+function total(){return G().pts.reduce((a,b)=>a+b,0)}
+function hud(){const g=G();const m=Math.floor((Date.now()-g.t0)/60000);
+ $("#hud").innerHTML=`<span class="pill">${esc(S.name)} · ${esc(S.cls)}</span><span class="pill g">★ ${total()} / ${MAX}</span><span class="pill a">⏱ ${m} min</span>`}
+setInterval(()=>{if(S.g&&!S.final&&S.name)hud()},20000);
+function stars(L,i){const p=G().pts[i]/maxOf(L);return p>=.9?"★★★":p>=.6?"★★☆":p>0?"★☆☆":"☆☆☆"}
+function gameMap(){const g=G();hud();
+ $("#app").innerHTML=`<div class="card"><h2>Part 2 · The game</h2><p class="sub">7 levels from easy to hard. Every answer shows an explanation – read it! Total: ${MAX} points.</p>
+ <div class="map">${LEVELS.map((L,i)=>`<div class="lvl ${i<g.lv?"done":i==g.lv?"cur":"lock"}"><div class="n">LEVEL ${i+1} ${i<g.lv?"✓":i>g.lv?"🔒":""}</div><div style="font-size:26px">${L.icon}</div><div class="nm">${L.name}</div><div class="stars">${i<g.lv?stars(L,i):""}</div><div class="sub" style="font-size:13px">${i<g.lv?g.pts[i]+" / "+maxOf(L):maxOf(L)+" points"}</div></div>`).join("")}</div>
+ <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button onclick="learn(0)">◂ Examples</button>${g.lv<LEVELS.length?`<button class="btn" onclick="play()">${g.it>0?"Continue":"Play"} level ${g.lv+1} ▸</button>`:`<button class="btn green" onclick="finish()">See my result ▸</button>`}</div></div>`}
+function combo(t){const c=$("#combo");c.textContent=t;c.classList.add("show");setTimeout(()=>c.classList.remove("show"),1300)}
+function frame(L,body){const g=G();const n=L.kind=="blanks"?1:L.items.length;
+ return `<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>${L.icon} Level ${g.lv+1}: ${L.name}</h2><span class="sub">${L.kind=="blanks"?"":"Question "+(Math.min(g.it+1,n))+" of "+n}</span></div>
+ <div class="prog"><i style="width:${(g.it/n)*100}%"></i></div><p class="sub">${L.intro}</p>${L.code?`<pre>${sqlHL(L.code)}</pre>`:""}${L.html||""}${body}<div class="fb" id="fb"></div><div style="margin-top:14px;text-align:right"><button class="btn hide" id="nx" onclick="next()">Next ▸</button></div></div>`}
+function play(){const g=G(),L=LEVELS[g.lv];hud();g.tries=0;save();
+ if(L.kind=="choice"){const it=L.items[g.it];const opts=it[1].slice();
+  $("#app").innerHTML=frame(L,`<div class="q">${it[0]}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-v="${esc(o)}" onclick="pick(this)">${esc(o)}</button>`).join("")}</div>`)}
+ else if(L.kind=="tiles"){const it=L.items[g.it];const pool=shuffle(it[1].concat(it[2]).map((t,i)=>({t,i})));
+  $("#app").innerHTML=frame(L,`<div class="q">${esc(it[0])}</div><div class="answer" id="ans"></div><div class="tiles" id="pool">${pool.map(p=>`<button class="tile" data-t="${esc(p.t)}" onclick="mv(this)">${esc(p.t)}</button>`).join("")}</div><button class="btn" id="chk" onclick="checkTiles()">Check</button> <button onclick="play()">↺ Clear</button>`)}
+ else if(L.kind=="blanks"){let k=0;const html=esc(BLANKS.code).replace(/\[\[(.+?)\]\]/g,(m,a)=>`<select data-a="${a}" id="b${k++}">${BLANKS.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`);
+  $("#app").innerHTML=frame(L,`<div class="codebox">${html}</div><div style="margin-top:12px"><button class="btn" id="chk" onclick="checkBlanks()">Check</button></div>`)}
+ else if(L.kind=="type"){const it=L.items[g.it];
+  $("#app").innerHTML=frame(L,`<div class="q">${esc(it[0])}</div><textarea id="ta" spellcheck="false" autocomplete="off" placeholder="Type your query here…"></textarea><div style="margin-top:10px"><button class="btn" id="chk" onclick="checkType()">Check</button></div>`);
+  const ta=$("#ta");["paste","drop"].forEach(ev=>ta.addEventListener(ev,e=>{e.preventDefault();combo("✋ Type it yourself!")}));ta.focus()}
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function award(p,ok,why,extra){const g=G();g.pts[g.lv]+=p;
+ if(ok){g.streak++;if(g.streak>=3&&g.streak%3==0)combo("🔥 "+g.streak+" in a row!")}else g.streak=0;
+ const fb=$("#fb");fb.className="fb "+(ok?"ok":"no");fb.innerHTML=(ok?"✓ Correct! +"+p:"✗ Not this time.")+(extra?`<div class="why">${extra}</div>`:"")+(why?`<div class="why">${why}</div>`:"");
+ $("#nx").classList.remove("hide");save();hud()}
+function pick(b){const g=G(),it=LEVELS[g.lv].items[g.it];document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.v==it[2])x.classList.add("right")});
+ const ok=b.dataset.v==it[2];if(!ok)b.classList.add("wrong");award(ok?1:0,ok,it[3],ok?"":"Right answer: <b class='mono'>"+esc(it[2])+"</b>")}
+function mv(b){const a=$("#ans"),p=$("#pool");(b.parentNode==p?a:p).appendChild(b)}
+function checkTiles(){const g=G(),it=LEVELS[g.lv].items[g.it];const got=[...$("#ans").children].map(x=>x.dataset.t);
+ const ok=got.join(" ")==it[1].join(" ");g.tries++;
+ if(ok){$("#chk").disabled=true;document.querySelectorAll(".tile").forEach(x=>x.disabled=true);award(g.tries==1?2:1,true,"",`<span class="mono">${esc(it[1].join(" ").replace(" ;",";"))}</span>`)}
+ else if(g.tries<2){const fb=$("#fb");fb.className="fb no";fb.innerHTML="✗ Not yet – one more try! Check the order and the keyword.";save()}
+ else{$("#chk").disabled=true;document.querySelectorAll(".tile").forEach(x=>x.disabled=true);award(0,false,"","Right query: <b class='mono'>"+esc(it[1].join(" ").replace(" ;",";"))+"</b>")}}
+function checkBlanks(){let r=0,n=0;document.querySelectorAll("select").forEach(s=>{n++;s.disabled=true;if(s.value==s.dataset.a){r++;s.classList.add("r")}else{s.classList.add("w");s.insertAdjacentHTML("afterend",`<span class="ok"> ${esc(s.dataset.a)}</span>`)}});
+ $("#chk").disabled=true;G().it=0;award(r,r==n,"","You got "+r+" of "+n+". Composite key: PRIMARY KEY (Student_Id, Course_Id); link: FOREIGN KEY (…) REFERENCES Table(column).")}
+function norm(s){return s.toUpperCase().replace(/[“”"]/g,"'").replace(/`/g,"").replace(/\s+/g," ").replace(/\s*([(),=;])\s*/g,"$1").replace(/;+$/,"").replace(/\bADD COLUMN\b/,"ADD").trim()}
+function checkType(){const g=G(),it=LEVELS[g.lv].items[g.it];const v=$("#ta").value;if(!v.trim())return;
+ const ok=it[1].includes(norm(v));g.tries++;
+ if(ok){$("#chk").disabled=true;$("#ta").readOnly=true;award(g.tries==1?2:1,true,"","")}
+ else if(g.tries<2){const fb=$("#fb");fb.className="fb no";fb.innerHTML="✗ Not yet – one more try! Check the keywords, the names and the brackets.";save()}
+ else{$("#chk").disabled=true;$("#ta").readOnly=true;award(0,false,"","Right query: <b class='mono'>"+esc(it[2])+"</b>")}}
+function next(){const g=G(),L=LEVELS[g.lv];const n=L.kind=="blanks"?1:L.items.length;
+ g.it++;if(L.kind=="blanks"||g.it>=n){g.it=0;g.lv++;save();if(g.lv>=LEVELS.length)return finish();levelDone(g.lv-1)}else{save();play()}}
+function levelDone(i){const L=LEVELS[i];hud();
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">${L.icon}</div><h2>Level ${i+1} complete!</h2><div class="stars" style="font-size:36px">${stars(L,i)}</div><p class="big" style="font-size:40px">${G().pts[i]} / ${maxOf(L)}</p><button class="btn" onclick="gameMap()">Level map ▸</button></div>`}
+
+/* ================= RESULT ================= */
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function finish(){const g=G();if(!S.final){const sc=total();
+ S.final={name:S.name,cls:S.cls,score:sc,max:MAX,pct:Math.round(sc*100/MAX),levels:g.pts.slice(),time:Math.round((Date.now()-g.t0)/60000),date:new Date().toISOString(),attempt:S.attempt||1,topic:(window.CONFIG&&CONFIG.TOPIC)||"Data types and constraints"};
+ const j=JSON.stringify(S.final);S.final.code="SQT1."+b64(j+"|"+fnv(j+"sqt1-dtc"));
+ S.history=(S.history||[]).concat([S.final]);S.pending=(S.pending||[]).concat([S.final]);save()}
+ sendPending();showResult()}
+async function sendPending(){const url=window.CONFIG&&CONFIG.SHEET_URL;if(!url||!(S.pending||[]).length){upd();return}
+ const left=[];for(const r of S.pending){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});r.sent=true}catch(e){left.push(r)}}
+ S.pending=left;save();upd()}
+function upd(){const el=$("#sendst");if(!el)return;const url=window.CONFIG&&CONFIG.SHEET_URL;
+ el.innerHTML=!url?"Saved on this computer. Show the result code to your teacher.":(S.pending||[]).length?"⚠ Not sent yet (no internet?). <button onclick='sendPending()'>Send again</button>":"✓ Sent to the teacher's table and saved on this computer."}
+function showResult(){const f=S.final;hud();
+ const lv=LEVELS.map((L,i)=>`<tr><td>${L.icon} ${L.name}</td><td>${f.levels[i]} / ${maxOf(L)}</td><td class="stars">${(p=>p>=.9?"★★★":p>=.6?"★★☆":p>0?"★☆☆":"☆☆☆")(f.levels[i]/maxOf(L))}</td></tr>`).join("");
+ const msg=f.pct>=85?"Excellent! You really know data types and constraints.":f.pct>=65?"Good work! Look again at the levels with fewer stars.":f.pct>=40?"Not bad – go back to Part 1 and repeat the examples.":"Please study Part 1 again and ask your teacher for help.";
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">🏆</div><h2>${esc(f.name)} · ${esc(f.cls)}</h2><div class="big">${f.score} / ${f.max}</div><p style="font-size:20px;font-weight:700">${f.pct}% · ${f.time} min</p><p>${msg}</p><p id="sendst" class="ok"></p></div>
+ <div class="card"><h3>Your levels</h3><table class="res" style="width:100%;border-collapse:collapse"><tr><th>Level</th><th>Points</th><th>Stars</th></tr>${lv}</table>
+ <h3 style="margin-top:16px">Result code (backup)</h3><p class="sub">If the teacher asks, copy this code and send it.</p><textarea readonly style="min-height:60px" onclick="this.select()">${f.code}</textarea>
+ <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button onclick="learn(0)">Look at the examples again</button><button onclick="S.g=null;S.name='';start()">New attempt</button></div></div>`;
+ upd()}
+
+/* boot */
+if(S.pending&&S.pending.length)setTimeout(sendPending,1500);
+if(S.final&&S.name)showResult();else if(S.g&&S.name){S.g.lv<LEVELS.length?gameMap():finish()}else start();
+</script>
+</body>
+</html>

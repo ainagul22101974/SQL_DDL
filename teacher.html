@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Панель учителя · SQL Quest: Data types and constraints</title>
+<script src="config.js"></script>
+<style>
+:root{--ink:#0b1b3a;--muted:#4a5878;--line:#d5dcea;--blue:#1d4ed8;--green:#15803d;--green2:#e3f6ea;--red:#b91c1c;--red2:#fde8e8;--amber:#b45309;--amber2:#fff4dc}
+body{margin:0;background:#f6f8fc;color:var(--ink);font:15px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1200px;margin:auto;padding:20px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h1{margin:0 0 4px;font-size:24px}
+input,select,textarea{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:10px;color:var(--ink)}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.o{background:#fff;color:var(--blue)}
+table{border-collapse:collapse;width:100%}th{background:var(--ink);color:#fff;text-align:left;padding:7px 9px;position:sticky;top:0;cursor:pointer}
+td{border-bottom:1px solid var(--line);padding:6px 9px}
+.hi{background:var(--green2)}.mid{background:var(--amber2)}.lo{background:var(--red2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sub{color:var(--muted)}
+.stat{display:inline-block;margin-right:18px;font-weight:700}
+</style>
+</head>
+<body><main>
+<div class="card"><h1>Панель учителя · SQL Quest: Data types and constraints</h1>
+<p class="sub">Результаты учеников из Google-таблицы. Ключ учителя знает только учитель (он задан в скрипте таблицы).</p>
+<div class="row"><input id="key" type="password" placeholder="Ключ учителя" style="width:220px"><button onclick="loadSheet()">Загрузить результаты</button>
+<select id="cls" onchange="draw()"><option value="">Все классы</option></select>
+<label><input type="checkbox" id="best" onchange="draw()"> только лучшая попытка</label>
+<button class="o" onclick="csv()">Скачать CSV (Excel)</button></div>
+<p id="st" class="sub"></p></div>
+<div class="card"><div id="stats"></div><div style="overflow:auto;max-height:70vh"><table id="t"></table></div></div>
+<div class="card"><h3 style="margin-top:0">Добавить по коду результата</h3><p class="sub">Если у ученика не было интернета, он показывает код (SQT1.…). Вставьте один или несколько кодов, каждый с новой строки.</p>
+<textarea id="codes" style="width:100%;min-height:80px"></textarea><div class="row" style="margin-top:8px"><button onclick="addCodes()">Добавить</button><span id="cst" class="sub"></span></div></div>
+</main>
+<script>
+const LV=["Type detective","Rule match","Will it work?","Query builder","Clean-up crew","Boss: table","Final: write it"];
+const LS="sqlquest-teacher-v1";let R=[];try{R=JSON.parse(localStorage.getItem(LS))||[]}catch(e){}
+let sortK="cls",sortD=1;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function keep(){try{localStorage.setItem(LS,JSON.stringify(R))}catch(e){}}
+function idOf(r){return [r.name,r.cls,r.date,r.score].join("|")}
+function merge(list){const m=new Map(R.map(r=>[idOf(r),r]));list.forEach(r=>{if(r&&r.name)m.set(idOf(r),r)});R=[...m.values()];keep();draw()}
+async function loadSheet(){const url=window.CONFIG&&CONFIG.SHEET_URL;const st=document.getElementById("st");
+ if(!url){st.textContent="В config.js не указан SHEET_URL — см. ИНСТРУКЦИЯ.md. Пока можно добавлять результаты по кодам.";return}
+ st.textContent="Загрузка…";
+ try{const r=await fetch(url+"?key="+encodeURIComponent(document.getElementById("key").value));const d=await r.json();
+  if(d.error){st.textContent="Неверный ключ учителя.";return}merge(d.rows);st.textContent="Загружено записей: "+d.rows.length+" · "+new Date().toLocaleTimeString()}
+ catch(e){st.textContent="Не удалось загрузить: "+e.message}}
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function dec(c){c=c.trim();if(!c.startsWith("SQT1."))return null;let s=c.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+ const t=decodeURIComponent(escape(atob(s)));const k=t.lastIndexOf("|");const j=t.slice(0,k);if(fnv(j+"sqt1-dtc")!==t.slice(k+1))return "bad";const o=JSON.parse(j);o.src="код";return o}
+function addCodes(){let ok=0,bad=0;const list=[];document.getElementById("codes").value.split(/\s+/).filter(Boolean).forEach(c=>{try{const o=dec(c);if(o&&o!=="bad"){list.push(o);ok++}else bad++}catch(e){bad++}});
+ merge(list);document.getElementById("cst").textContent="Добавлено: "+ok+(bad?" · неверных/изменённых кодов: "+bad:"")}
+function rows(){const c=document.getElementById("cls").value;let a=R.filter(r=>!c||r.cls==c);
+ if(document.getElementById("best").checked){const m=new Map();a.forEach(r=>{const k=r.name.toLowerCase()+"|"+r.cls;if(!m.has(k)||m.get(k).score<r.score)m.set(k,r)});a=[...m.values()]}
+ return a.sort((x,y)=>{const A=x[sortK],B=y[sortK];return (A>B?1:A<B?-1:(x.name>y.name?1:-1))*sortD})}
+function sortBy(k){sortD=sortK==k?-sortD:1;sortK=k;draw()}
+function draw(){const sel=document.getElementById("cls"),cur=sel.value;const cl=[...new Set(R.map(r=>r.cls))].sort();
+ sel.innerHTML='<option value="">Все классы</option>'+cl.map(c=>`<option ${c==cur?"selected":""}>${esc(c)}</option>`).join("");
+ const a=rows();const n=a.length,avg=n?Math.round(a.reduce((s,r)=>s+r.pct,0)/n):0;
+ document.getElementById("stats").innerHTML=`<span class="stat">Записей: ${n}</span><span class="stat">Средний %: ${avg}</span><span class="stat" style="color:var(--green)">≥85%: ${a.filter(r=>r.pct>=85).length}</span><span class="stat" style="color:var(--red)">&lt;40%: ${a.filter(r=>r.pct<40).length}</span>`;
+ const H=[["name","Фамилия, имя"],["cls","Класс"],["score","Баллы"],["pct","%"],["time","Мин"],["attempt","Попытка"],["date","Дата"]];
+ document.getElementById("t").innerHTML=`<tr>${H.map(h=>`<th onclick="sortBy('${h[0]}')">${h[1]}</th>`).join("")}${LV.map(l=>`<th title="${l}">${l.split(" ")[0]}</th>`).join("")}</tr>`+
+ a.map(r=>`<tr class="${r.pct>=85?"hi":r.pct>=40?"mid":"lo"}"><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${r.score}</b> / ${r.max}</td><td>${r.pct}</td><td>${r.time}</td><td>${r.attempt||1}</td><td>${esc((r.date||"").slice(0,16).replace("T"," "))}</td>${(r.levels||[]).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}
+function csv(){const a=rows();const L=[["Фамилия, имя","Класс","Баллы","Макс","%","Минут","Попытка","Дата",...LV]].concat(a.map(r=>[r.name,r.cls,r.score,r.max,r.pct,r.time,r.attempt||1,r.date,...(r.levels||[])]));
+ const t="﻿"+L.map(x=>x.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ const u=URL.createObjectURL(new Blob([t],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download="SQL_Quest_results.csv";l.click()}
+draw();
+</script></body></html>
