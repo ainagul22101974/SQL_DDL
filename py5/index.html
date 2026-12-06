@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formative Assessment · Python: sets and strings</title>
+<script src="../config.js"></script>
+<style>
+*{box-sizing:border-box}
+html{background:#e9ecf1}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:1.45;color:#000}
+.page{background:#fff;max-width:900px;margin:22px auto;padding:44px 56px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+h1{font-size:17pt;text-align:center;margin:0 0 2px}
+.c{text-align:center}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+td,th{border:1px solid #000;padding:4px 8px;vertical-align:top;text-align:left}
+th{background:#eee}
+input[type=text]{font:inherit;border:1px solid #000;padding:4px 6px}
+.mono,pre,textarea{font-family:Consolas,"Courier New",monospace;font-size:11.5pt}
+pre{margin:0;white-space:pre-wrap}
+.task{border-top:2px solid #000;margin-top:22px;padding-top:10px}
+.task h2{font-size:14pt;margin:0 0 6px;display:flex;justify-content:space-between}
+textarea.ed{width:100%;min-height:190px;border:1px solid #000;padding:8px;line-height:1.45;tab-size:4;background:#fcfcfc;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-top:6px}
+.row textarea.in{flex:1;min-width:200px;height:70px;border:1px solid #888;padding:6px}
+.out{flex:1;min-width:200px;min-height:70px;border:1px dashed #888;padding:6px;background:#fafafa;white-space:pre-wrap;font-family:Consolas,"Courier New",monospace;font-size:11pt}
+.btn{font-family:inherit;font-size:12.5pt;padding:6px 16px;border:2px solid #000;background:#000;color:#fff;cursor:pointer}
+.btn.l{background:#fff;color:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.big{font-size:14pt;padding:10px 26px}
+.box{border:1px solid #000;padding:10px 14px;margin:10px 0}
+.ok{color:#0a6b2a;font-weight:bold}.no{color:#b00020;font-weight:bold}
+.status{font-size:11pt;color:#444}
+.hide{display:none}
+.res{margin-top:6px;font-size:12pt}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:8px 16px;display:none}
+.prose{-webkit-user-select:none;user-select:none}
+a{color:#1a4fbf}
+@media(max-width:700px){.page{padding:22px 14px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="prose">
+<h1>FORMATIVE ASSESSMENT</h1>
+<div class="c"><b>Python: sets and strings · Grade 11</b></div>
+<div class="c"><i>5 marks · 1 mark for each task that passes all tests</i></div>
+</div>
+<div id="start">
+<table style="margin-top:14px">
+<tr><td style="width:32%"><b>Surname and name</b></td><td><input type="text" id="nm" style="width:100%" placeholder="e.g. Serikova Aidana"></td></tr>
+<tr><td><b>Class</b></td><td><input type="text" id="cl" style="width:140px" placeholder="11A"></td></tr>
+<tr><td><b>Variant</b></td><td><label><input type="radio" name="v" value="1"> Variant 1</label> &nbsp;&nbsp; <label><input type="radio" name="v" value="2"> Variant 2</label></td></tr>
+</table>
+<p id="err" class="no"></p>
+<button class="btn big" onclick="begin()">Start</button>
+</div>
+<div id="work" class="hide">
+<div class="box prose"><b>Instructions.</b> Write a Python program for each task in the code box. Use <span class="mono">input()</span> to read data and <span class="mono">print()</span> to show the answer – do not print extra text. You can test your program with <b>Run</b> on any input. When all programs are ready, press <b>Check and send</b> at the bottom: each program is run on hidden tests (1 mark = all tests passed). You can send only once. Copying and pasting are switched off.</div>
+<p class="status" id="pyst">Loading Python… (this takes a few seconds)</p>
+<div id="tasks"></div>
+<div class="c" style="margin:26px 0 6px"><button class="btn big" id="send" onclick="submitAll()">Check and send to the teacher</button></div>
+<p id="warn" class="no c"></p>
+</div>
+<div id="result" class="hide"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const TOPIC="Python: sets and strings (5)";
+const KEY="py5-sets-strings-v1";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1800)}
+const SETS='<a href="https://www.bzfar.org/publ/algorithms_programming/algorithms/python_set_mnozhestvo/56-1-0-165" target="_blank">Sets</a>';
+const STRS='<a href="https://www.bzfar.org/publ/algorithms_programming/algorithms/python_strings_stroki/56-1-0-167" target="_blank">Strings</a>';
+const V={
+1:[
+{t:"Max – min of a set",ref:SETS,txt:"Write a program that adds n integers to a set and finds the difference between the largest and the smallest element of this set.",inp:"The first line contains n. Each of the next n lines contains one integer.",out:"One integer – the difference between the maximum and the minimum element of the set.",ex:[["5\n4\n7\n4\n-2\n7","9"]],tests:[["5\n4\n7\n4\n-2\n7","9"],["1\n5","0"],["4\n-3\n-3\n-10\n2","12"],["3\n100\n100\n100","0"]]},
+{t:"Summer reading list",ref:SETS,txt:"At the end of the school year Arseny got a list of books to read in the summer. His computer has a text file with all the books of his home library in random order. Determine which books from the summer list Arseny has and which he does not have.",inp:"The first line contains n – the number of books in the home library. The second line contains m – the number of books in the summer list (n ≥ 1, m ≥ 1). Then there are n lines with the titles of the books in the library and m lines with the titles from the summer list.",out:"m lines: YES if the book is in the library, NO if it is not.",ex:[["3\n2\nWar and Peace\nHarry Potter\nThe Hobbit\nThe Hobbit\nDune","YES\nNO"]],tests:[["3\n2\nWar and Peace\nHarry Potter\nThe Hobbit\nThe Hobbit\nDune","YES\nNO"],["1\n3\nDune\nDune\nIt\nDune","YES\nNO\nYES"],["2\n1\nThe Little Prince\nMatilda\nThe little prince","NO"]]},
+{t:"Letters in a column",ref:STRS,txt:"Write a program that asks for a word and displays its letters in a column.",inp:"One line – a word.",out:"The letters of the word, one letter per line.",ex:[["code","c\no\nd\ne"]],tests:[["code","c\no\nd\ne"],["a","a"],["Hello","H\ne\nl\nl\no"]]},
+{t:"Backwards speech",ref:STRS,txt:"Some people can say every word backwards while they are talking. Write a program that asks for a word or a phrase and writes it backwards.",inp:"One line – a word or a phrase.",out:"The same line written backwards.",ex:[["Hello world","dlrow olleH"]],tests:[["Hello world","dlrow olleH"],["abc","cba"],["A man","nam A"],["x","x"]]},
+{t:"First and last occurrence",ref:STRS,txt:"Find the positions of the first and the last occurrence of a given fragment in a string. Positions are numbered from 0. Occurrences may overlap. The search is case-sensitive. If the fragment does not occur in the string, output -1 -1.",inp:"Two non-empty lines: the string and the fragment (English letters only, at most 1000 characters).",out:"Two integers separated by a space.",ex:[["abababa\naba","0 4"],["Python\njava","-1 -1"]],tests:[["abababa\naba","0 4"],["Python\njava","-1 -1"],["aaaa\naa","0 2"],["Hello\nH","0 0"],["abcABCabc\nABC","3 3"]]}],
+2:[
+{t:"Different numbers",ref:SETS,txt:"Write a program that adds n integers to a set and displays how many different numbers there are and the sum of these different numbers.",inp:"The first line contains n. Each of the next n lines contains one integer.",out:"Two lines: the number of different elements of the set and their sum.",ex:[["5\n3\n8\n3\n1\n8","3\n12"]],tests:[["5\n3\n8\n3\n1\n8","3\n12"],["1\n-5","1\n-5"],["4\n2\n2\n2\n2","1\n2"],["3\n-1\n1\n0","3\n0"]]},
+{t:"Known words",ref:SETS,txt:"Aliya is learning English. She has a list of n words that she already knows. Her teacher gives her a text of m words. For each word of the text, determine whether Aliya already knows it.",inp:"The first line contains n, the second line contains m (n ≥ 1, m ≥ 1). Then there are n lines with the known words and m lines with the words of the text, one word per line.",out:"m lines: KNOWN if Aliya knows the word, NEW if she does not.",ex:[["3\n4\napple\nbook\nsun\nbook\nmoon\napple\nstar","KNOWN\nNEW\nKNOWN\nNEW"]],tests:[["3\n4\napple\nbook\nsun\nbook\nmoon\napple\nstar","KNOWN\nNEW\nKNOWN\nNEW"],["1\n2\ncat\ncat\nCat","KNOWN\nNEW"],["2\n3\nred\nblue\nblue\nblue\ngreen","KNOWN\nKNOWN\nNEW"]]},
+{t:"ASCII characters",ref:STRS,txt:"Write a program that displays the ASCII characters whose codes are in the range from a to b inclusive.",inp:"Two lines: the integers a and b (32 < a < b < 127).",out:"The ASCII characters separated by spaces.",ex:[["65\n70","A B C D E F"]],tests:[["65\n70","A B C D E F"],["33\n35","! \" #"],["97\n99","a b c"]],tokens:true},
+{t:"Palindrome",ref:STRS,txt:"A palindrome reads the same backwards and forwards, for example level. Write a program that asks for a word or a phrase and checks whether it is a palindrome. The check is case-sensitive.",inp:"One line – a word or a phrase.",out:"YES if the line is a palindrome, otherwise NO.",ex:[["level","YES"],["Python","NO"]],tests:[["level","YES"],["Python","NO"],["abba","YES"],["Abba","NO"],["a","YES"],["never odd or even","NO"]]},
+{t:"Count occurrences",ref:STRS,txt:"Find how many times a given fragment occurs in a string. Occurrences may overlap. The search is case-sensitive. If the fragment does not occur, output 0.",inp:"Two non-empty lines: the string and the fragment (English letters only, at most 1000 characters).",out:"One integer – the number of occurrences.",ex:[["abababa\naba","3"],["Python\njava","0"]],tests:[["abababa\naba","3"],["Python\njava","0"],["aaaa\naa","3"],["abc\nabc","1"],["xAxax\nax","1"]]}]};
+
+/* ---------- Python runner (Pyodide in a worker, with time limit) ---------- */
+const WORKER_SRC=`
+importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+let py=null;
+const ready=loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"}).then(p=>{py=p;postMessage({ready:true})}).catch(e=>postMessage({ready:false,err:String(e)}));
+onmessage=async(ev)=>{await ready;const {id,code,inp}=ev.data;
+ py.globals.set("__code",code);py.globals.set("__inp",inp);
+ try{const r=py.runPython(\`
+import sys, io, builtins, traceback
+__buf = io.StringIO(__inp)
+def __input(prompt=""):
+    line = __buf.readline()
+    if line == "":
+        raise EOFError("EOF when reading a line (the program reads more lines than the input has)")
+    return line.rstrip("\\\\n")
+__out = io.StringIO()
+__old = sys.stdout
+sys.stdout = __out
+__err = ""
+try:
+    exec(__code, {"__name__": "__main__", "input": __input, "__builtins__": builtins})
+except BaseException as e:
+    __err = type(e).__name__ + ": " + str(e)
+finally:
+    sys.stdout = __old
+(__out.getvalue(), __err)
+\`);const [o,e]=r.toJs();r.destroy();postMessage({id,out:o,err:e})}
+ catch(e){postMessage({id,out:"",err:String(e)})}};`;
+let W=null,ready=null,seq=0;const waiting={};
+function newWorker(){W=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"})));
+ ready=new Promise((res,rej)=>{W.onmessage=ev=>{const d=ev.data;if("ready" in d){d.ready?res():rej(d.err);return}const w=waiting[d.id];if(w){delete waiting[d.id];w(d)}}});
+ return ready}
+function runPy(code,inp,ms=4000){return ready.then(()=>new Promise(res=>{const id=++seq;let done=false;
+ waiting[id]=d=>{if(done)return;done=true;clearTimeout(t);res(d)};
+ const t=setTimeout(()=>{if(done)return;done=true;delete waiting[id];W.terminate();for(const k in waiting){waiting[k]({out:"",err:"stopped"});delete waiting[k]}res({out:"",err:"Time limit: the program ran too long (endless loop?) or waited for more input."});$("#pyst").textContent="Restarting Python…";newWorker().then(()=>$("#pyst").textContent="Python is ready.")},ms);
+ W.postMessage({id,code,inp:inp.endsWith("\n")?inp:inp+"\n"})}))}
+const norm=(s,tok)=>tok?s.trim().split(/\s+/).join(" "):s.replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/\n+$/,"");
+
+/* ---------- UI ---------- */
+function build(v){const T=V[v];
+ $("#tasks").innerHTML=T.map((t,i)=>`<div class="task"><div class="prose"><h2><span>Task ${i+1}. ${esc(t.t)}</span><span>[1]</span></h2>
+ <p>${esc(t.txt)}</p><p><i>Reference:</i> ${t.ref}</p><p><b>Input format.</b> ${esc(t.inp)}<br><b>Output format.</b> ${esc(t.out)}</p>
+ <table><tr><th>Example input</th><th>Example output</th></tr>${t.ex.map(e=>`<tr><td><pre>${esc(e[0])}</pre></td><td><pre>${esc(e[1])}</pre></td></tr>`).join("")}</table></div>
+ <b>Your program:</b><textarea class="ed" id="code${i}" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# write your Python code here"></textarea>
+ <div class="row"><textarea class="in" id="in${i}" spellcheck="false" placeholder="Input for Run (you may type the example input)"></textarea><div class="out" id="out${i}">Output appears here</div></div>
+ <div class="row"><button class="btn l" onclick="runOne(${i})">▶ Run</button><span class="status">Run shows what your program prints. It does not give marks.</span></div>
+ <div class="res" id="res${i}"></div></div>`).join("");
+ (S.code||[]).forEach((c,i)=>{const e=$("#code"+i);if(e){e.value=c;last[i]=c.length}});
+ $$("textarea.ed").forEach((e,i)=>{e.addEventListener("input",()=>{const p=last[i]||0;if(e.value.length-p>30){e.value=e.value.slice(0,p);S.paste=(S.paste||0)+1;toast("Type the code yourself.")}last[i]=e.value.length;S.code=$$("textarea.ed").map(x=>x.value);save()});e.addEventListener("keydown",key)})}
+const last={};
+function key(e){const t=e.target;if(e.key=="Tab"){e.preventDefault();ins(t,"    ")}
+ else if(e.key=="Enter"){const s=t.value.slice(0,t.selectionStart);const ln=s.split("\n").pop();let ind=(ln.match(/^\s*/)||[""])[0];if(/:\s*$/.test(ln))ind+="    ";e.preventDefault();ins(t,"\n"+ind)}}
+function ins(t,s){const a=t.selectionStart;t.value=t.value.slice(0,a)+s+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+s.length;t.dispatchEvent(new Event("input"))}
+["copy","cut","paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{const tg=e.target;if((ev=="paste"||ev=="drop")&&tg.classList&&tg.classList.contains("in"))return;e.preventDefault();if(ev=="paste"||ev=="drop"){S.paste=(S.paste||0)+1;save()}toast("Copy and paste are switched off.")},true));
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+async function runOne(i){const o=$("#out"+i);o.textContent="Running…";const r=await runPy($("#code"+i).value,$("#in"+i).value);o.textContent=(r.out||"")+(r.err?"\n⚠ "+r.err:"")||"(no output)"}
+
+function begin(){const n=$("#nm").value.trim().replace(/\s+/g," "),c=$("#cl").value.trim().toUpperCase().replace(/\s+/g,"");const v=($('input[name=v]:checked')||{}).value;
+ if(n.split(" ").length<2){$("#err").textContent="Write your surname AND name.";return}
+ if(!/^\d{1,2}[A-ZА-ЯӘҒҚҢӨҰҮҺІ]?$/i.test(c)){$("#err").textContent="Write your class, e.g. 11A.";return}
+ if(!v){$("#err").textContent="Choose your variant.";return}
+ S.name=n;S.cls=c;S.v=v;S.t0=S.t0||Date.now();save();open_()}
+function open_(){$("#start").classList.add("hide");$("#work").classList.remove("hide");build(S.v);
+ newWorker().then(()=>$("#pyst").textContent=`${S.name} · ${S.cls} · Variant ${S.v}. Python is ready.`).catch(e=>$("#pyst").innerHTML='<span class="no">Python could not load. Check the internet connection and reload the page.</span>')}
+
+async function submitAll(){if(S.final)return;
+ const codes=$$("textarea.ed").map(x=>x.value);const empty=codes.filter(c=>!c.trim()).length;
+ if(empty&&!submitAll.sure){$("#warn").textContent=`${empty} task(s) have no code. You can send only once. Press the button again to send anyway.`;submitAll.sure=true;return}
+ $("#send").disabled=true;$("#warn").textContent="Checking… please wait.";
+ try{await ready}catch(e){$("#warn").textContent="Python is not loaded – check the internet and reload.";$("#send").disabled=false;return}
+ const T=V[S.v],marks=[],detail=[];
+ for(let i=0;i<T.length;i++){let pass=0;const fails=[];
+  if(codes[i].trim()){for(const [inp,exp] of T[i].tests){const r=await runPy(codes[i],inp);if(!r.err&&norm(r.out,T[i].tokens)==norm(exp,T[i].tokens))pass++;else fails.push(r.err?r.err.split("\n")[0]:"wrong answer")}}
+  const m=codes[i].trim()&&pass==T[i].tests.length?1:0;marks.push(m);detail.push([pass,T[i].tests.length,fails[0]||""]);
+  $("#res"+i).innerHTML=m?`<span class="ok">✓ 1 / 1 – all ${pass} tests passed</span>`:`<span class="no">✗ 0 / 1 – ${pass} of ${T[i].tests.length} tests passed${fails[0]?" ("+esc(fails[0])+")":""}</span>`}
+ const score=marks.reduce((a,b)=>a+b,0);const ans={variant:String(S.v)};codes.forEach((c,i)=>ans["t"+(i+1)]=c.slice(0,400));
+ const parts={};detail.forEach((d,i)=>parts["t"+(i+1)]=[d[0],d[1]]);
+ S.final={name:S.name,cls:S.cls,score,max:5,pct:score*20,levels:marks,time:Math.round((Date.now()-S.t0)/60000),date:new Date().toISOString(),attempt:1,topic:TOPIC,ans,parts,paste:S.paste||0};
+ const j=JSON.stringify(S.final);S.final.code="SQT4."+b64(j+"|"+fnv(j+"sqt4-py5"));S.detail=detail;
+ S.pending=[S.final];save();$$("textarea.ed").forEach(x=>x.readOnly=true);$("#warn").textContent="";showResult();sendPending()}
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function showResult(){const f=S.final;const r=$("#result");r.classList.remove("hide");
+ r.innerHTML=`<div class="box" style="margin-top:20px"><h1>${esc(f.name)} · ${esc(f.cls)} · Variant ${esc(f.ans.variant)}</h1><p class="c" style="font-size:20pt"><b>${f.score} / 5</b></p>
+ <table><tr><th>Task</th>${f.levels.map((_,i)=>`<th>${i+1}</th>`).join("")}<th>Total</th></tr><tr><td>Mark</td>${f.levels.map(m=>`<td class="${m?"ok":"no"}">${m}</td>`).join("")}<td><b>${f.score}</b></td></tr></table>
+ <p id="sendst"></p><p class="status">Result code (if the teacher asks): <span class="mono" style="word-break:break-all">${f.code}</span></p></div>`;upd();r.scrollIntoView({behavior:"smooth"})}
+async function sendPending(){const url=window.CONFIG&&CONFIG.SHEET_URL;if(!url||!(S.pending||[]).length){upd();return}
+ const left=[];for(const x of S.pending){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(x)})}catch(e){left.push(x)}}S.pending=left;save();upd()}
+function upd(){const el=$("#sendst");if(!el)return;el.innerHTML=(S.pending||[]).length?"⚠ Not sent yet (no internet?). <button class='btn l' onclick='sendPending()'>Send again</button>":'<span class="ok">✓ Your result was sent to the teacher.</span>'}
+
+if(S.final){$("#start").classList.add("hide");$("#work").classList.remove("hide");build(S.v);$$("textarea.ed").forEach(x=>x.readOnly=true);$("#send").disabled=true;
+ (S.detail||[]).forEach((d,i)=>{$("#res"+i).innerHTML=S.final.levels[i]?`<span class="ok">✓ 1 / 1 – all ${d[0]} tests passed</span>`:`<span class="no">✗ 0 / 1 – ${d[0]} of ${d[1]} tests passed</span>`});$("#pyst").textContent="";showResult();if((S.pending||[]).length)sendPending()}
+else if(S.name&&S.v){open_()}
+</script>
+</body>
+</html>
