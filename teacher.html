@@ -34,8 +34,8 @@ td{border-bottom:1px solid var(--line);padding:6px 9px}
 <textarea id="codes" style="width:100%;min-height:80px"></textarea><div class="row" style="margin-top:8px"><button onclick="addCodes()">Добавить</button><span id="cst" class="sub"></span></div></div>
 </main>
 <script>
-const T1="Data types and constraints",T2="DML: INSERT, SELECT, UPDATE",T3="Formative: Databases (40)";
-const LVS={[T1]:["Type","Rule","Will it work","Builder","Clean-up","Boss","Final"],[T2]:["Command","Predict","Bugs","Builder","Rows","Gaps","Final"],[T3]:["Q1 /6","Q2 /7","Q3 /6","Q4 /7","Q5 /8","Q6 /6"]};
+const T1="Data types and constraints",T2="DML: INSERT, SELECT, UPDATE",T3="Formative: Databases (40)",T4="Python: sets and strings (5)";
+const LVS={[T1]:["Type","Rule","Will it work","Builder","Clean-up","Boss","Final"],[T2]:["Command","Predict","Bugs","Builder","Rows","Gaps","Final"],[T3]:["Q1 /6","Q2 /7","Q3 /6","Q4 /7","Q5 /8","Q6 /6"],[T4]:["T1","T2","T3","T4","T5"]};
 const topicOf=r=>r.topic||T1;
 const LS="sqlquest-teacher-v1";let R=[];try{R=JSON.parse(localStorage.getItem(LS))||[]}catch(e){}
 let sortK="cls",sortD=1;
@@ -50,7 +50,7 @@ async function loadSheet(){const url=window.CONFIG&&CONFIG.SHEET_URL;const st=do
   if(d.error){st.textContent="Неверный ключ учителя.";return}merge(d.rows);st.textContent="Загружено записей: "+d.rows.length+" · "+new Date().toLocaleTimeString()}
  catch(e){st.textContent="Не удалось загрузить: "+e.message}}
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
-function dec(c){c=c.trim();const pre=c.slice(0,5),salt={"SQT1.":"sqt1-dtc","SQT2.":"sqt2-dml"}[pre];if(!salt)return null;let s=c.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+function dec(c){c=c.trim();const pre=c.slice(0,5),salt={"SQT1.":"sqt1-dtc","SQT2.":"sqt2-dml","SQT4.":"sqt4-py5"}[pre];if(!salt)return null;let s=c.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
  const t=decodeURIComponent(escape(atob(s)));const k=t.lastIndexOf("|");const j=t.slice(0,k);if(fnv(j+salt)!==t.slice(k+1))return "bad";const o=JSON.parse(j);o.src="код";return o}
 function addCodes(){let ok=0,bad=0;const list=[];document.getElementById("codes").value.split(/\s+/).filter(Boolean).forEach(c=>{try{const o=dec(c);if(o&&o!=="bad"){list.push(o);ok++}else bad++}catch(e){bad++}});
  merge(list);document.getElementById("cst").textContent="Добавлено: "+ok+(bad?" · неверных/изменённых кодов: "+bad:"")}
@@ -58,15 +58,15 @@ function rows(){const c=document.getElementById("cls").value,tp=document.getElem
  if(document.getElementById("best").checked){const m=new Map();a.forEach(r=>{const k=r.name.toLowerCase()+"|"+r.cls;if(!m.has(k)||m.get(k).score<r.score)m.set(k,r)});a=[...m.values()]}
  return a.sort((x,y)=>{const A=x[sortK],B=y[sortK];return (A>B?1:A<B?-1:(x.name>y.name?1:-1))*sortD})}
 function sortBy(k){sortD=sortK==k?-sortD:1;sortK=k;draw()}
-function draw(){const ts=document.getElementById("topic"),tc=ts.value||T3;const tps=[...new Set([T3,T2,T1,...R.map(topicOf)])];
- ts.innerHTML=tps.map(t=>`<option ${t==tc?"selected":""}>${esc(t)}</option>`).join("");const LV=LVS[ts.value]||[];const isR=ts.value==T2,isA=ts.value==T3;
+function draw(){const ts=document.getElementById("topic"),tc=ts.value||T4;const tps=[...new Set([T4,T3,T2,T1,...R.map(topicOf)])];
+ ts.innerHTML=tps.map(t=>`<option ${t==tc?"selected":""}>${esc(t)}</option>`).join("");const LV=LVS[ts.value]||[];const isR=ts.value==T2,isA=ts.value==T3||ts.value==T4;
  const sel=document.getElementById("cls"),cur=sel.value;const cl=[...new Set(R.map(r=>r.cls))].sort();
  sel.innerHTML='<option value="">Все классы</option>'+cl.map(c=>`<option ${c==cur?"selected":""}>${esc(c)}</option>`).join("");
  const a=rows();const n=a.length,avg=n?Math.round(a.reduce((s,r)=>s+r.pct,0)/n):0;
  document.getElementById("stats").innerHTML=`<span class="stat">Записей: ${n}</span><span class="stat">Средний %: ${avg}</span><span class="stat" style="color:var(--green)">≥85%: ${a.filter(r=>r.pct>=85).length}</span><span class="stat" style="color:var(--red)">&lt;40%: ${a.filter(r=>r.pct<40).length}</span>`;
  const H=[["name","Фамилия, имя"],["cls","Класс"],["score","Баллы"],["pct","%"],["time","Мин"],["attempt","Попытка"],["date","Дата"]];
  document.getElementById("t").innerHTML=`<tr>${H.map(h=>`<th onclick="sortBy('${h[0]}')">${h[1]}</th>`).join("")}${LV.map(l=>`<th>${l}</th>`).join("")}${isR?"<th>Что узнал</th><th>Что трудно</th><th>Уверенность I/S/U</th>":""}${isA?"<th>Попытки вставки</th><th>Ответы ученика</th>":""}</tr>`+
- a.map(r=>`<tr class="${r.pct>=85?"hi":r.pct>=40?"mid":"lo"}"><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${r.score}</b> / ${r.max}</td><td>${r.pct}</td><td>${r.time}</td><td>${r.attempt||1}</td><td>${esc((r.date||"").slice(0,16).replace("T"," "))}</td>${(r.levels||[]).map(x=>`<td>${x}</td>`).join("")}${isR?`<td style="min-width:180px">${esc(r.refl&&r.refl.learned||"")}</td><td style="min-width:140px">${esc(r.refl&&r.refl.hard||"")}</td><td>${esc(r.refl&&r.refl.conf?r.refl.conf.join(" / "):"")}</td>`:""}${isA?`<td>${r.paste||0}</td><td style="min-width:260px">${r.ans?`<details><summary>открыть</summary>${Object.keys(r.ans).map(k=>`<div style="margin:4px 0"><b>${esc(k)}${r.parts&&r.parts[k.replace(/\d$/,"")]?" ("+r.parts[k.replace(/\d$/,"")].join("/")+")":""}:</b> <span style="white-space:pre-wrap;font-family:monospace">${esc(r.ans[k])}</span></div>`).join("")}</details>`:""}</td>`:""}</tr>`).join("")}
+ a.map(r=>`<tr class="${r.pct>=85?"hi":r.pct>=40?"mid":"lo"}"><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${r.score}</b> / ${r.max}</td><td>${r.pct}</td><td>${r.time}</td><td>${r.attempt||1}</td><td>${esc((r.date||"").slice(0,16).replace("T"," "))}</td>${(r.levels||[]).map(x=>`<td>${x}</td>`).join("")}${isR?`<td style="min-width:180px">${esc(r.refl&&r.refl.learned||"")}</td><td style="min-width:140px">${esc(r.refl&&r.refl.hard||"")}</td><td>${esc(r.refl&&r.refl.conf?r.refl.conf.join(" / "):"")}</td>`:""}${isA?`<td>${r.paste||0}</td><td style="min-width:260px">${r.ans?`<details><summary>открыть</summary>${Object.keys(r.ans).map(k=>`<div style="margin:4px 0"><b>${esc(k)}${r.parts&&(r.parts[k]||r.parts[k.replace(/\d$/,"")])?" ("+(r.parts[k]||r.parts[k.replace(/\d$/,"")]).join("/")+")":""}:</b> <span style="white-space:pre-wrap;font-family:monospace">${esc(r.ans[k])}</span></div>`).join("")}</details>`:""}</td>`:""}</tr>`).join("")}
 function csv(){const tp=document.getElementById("topic").value,LV=LVS[tp]||[];const a=rows();const L=[["Задание","Фамилия, имя","Класс","Баллы","Макс","%","Минут","Попытка","Дата",...LV,"Что узнал","Что трудно","Уверенность INSERT","SELECT","UPDATE"]].concat(a.map(r=>[topicOf(r),r.name,r.cls,r.score,r.max,r.pct,r.time,r.attempt||1,r.date,...(r.levels||[]),r.refl?r.refl.learned:"",r.refl?r.refl.hard:"",...(r.refl&&r.refl.conf||[]),...(r.ans?Object.keys(r.ans).map(k=>k+": "+r.ans[k]):[])]));
  const t="﻿"+L.map(x=>x.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
  const u=URL.createObjectURL(new Blob([t],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download="SQL_Quest_"+(tp==T2?"DML":"DataTypes")+"_results.csv";l.click()}
