@@ -34,16 +34,17 @@ td{border-bottom:1px solid var(--line);padding:6px 9px;vertical-align:top}
 <li><b>Сетевая олимпиада</b> (21 задача): <a href="olymp/" target="_blank">ainagul22101974.github.io/SQL_DDL/olymp/</a></li>
 <li><b>Подготовка к Жаутыковской</b> (16 задач, C++ и Python в браузере): <a href="izho/" target="_blank">ainagul22101974.github.io/SQL_DDL/izho/</a></li>
 <li><b>Дерево Фенвика</b> (9 задач): <a href="fen/" target="_blank">ainagul22101974.github.io/SQL_DDL/fen/</a></li>
+<li><b>Python: строки и множества 11.2A</b> (11 заданий, 24 балла): <a href="fa112/" target="_blank">ainagul22101974.github.io/SQL_DDL/fa112/</a></li>
 <li>Python: множества и строки: <a href="py5/" target="_blank">ainagul22101974.github.io/SQL_DDL/py5/</a></li>
 <li>SQL Quest: <a href="./" target="_blank">ainagul22101974.github.io/SQL_DDL/</a> · DML: <a href="dml/" target="_blank">…/dml/</a> · Формативная: <a href="fa/" target="_blank">…/fa/</a></li>
 </ul></details></div>
 <div class="card"><div id="stats"></div><div style="overflow:auto;max-height:70vh"><table id="t"></table></div></div>
-<div class="card"><h3 style="margin-top:0">Добавить по коду результата</h3><p class="sub">Если у ученика не было интернета, он показывает код (SQT1.… или SQT2.…). Вставьте один или несколько кодов, каждый с новой строки.</p>
+<div class="card"><h3 style="margin-top:0">Добавить по коду результата</h3><p class="sub">Если у ученика не было интернета, он показывает код (SQT1.…, SQT2.… или FA-…). Вставьте один или несколько кодов, каждый с новой строки.</p>
 <textarea id="codes" style="width:100%;min-height:80px"></textarea><div class="row" style="margin-top:8px"><button onclick="addCodes()">Добавить</button><span id="cst" class="sub"></span></div></div>
 </main>
 <script>
-const T1="Data types and constraints",T2="DML: INSERT, SELECT, UPDATE",T3="Formative: Databases (40)",T4="Python: sets and strings (5)",T5="Fenwick tree trainer (9)",T6="IZhO preparation (16)",T7="Network olympiad trainer (21)";
-const LVS={[T1]:["Type","Rule","Will it work","Builder","Clean-up","Boss","Final"],[T2]:["Command","Predict","Bugs","Builder","Rows","Gaps","Final"],[T3]:["Q1 /6","Q2 /7","Q3 /6","Q4 /7","Q5 /8","Q6 /6"],[T4]:["T1","T2","T3","T4","T5"],[T5]:["A","B","C","D","E","F","G","H","I"],[T6]:["A1","A2","B1","B2","C1","C2","D1","D2","E1","E2","F1","F2","G1","G2","H1","H2"],[T7]:["A1","A","A2","A3","B1","B","B2","B3","C1","C2","C","C3","D1","D2","D3","E1","E2","E3","F1","F2","F3"]};
+const T1="Data types and constraints",T2="DML: INSERT, SELECT, UPDATE",T3="Formative: Databases (40)",T4="Python: sets and strings (5)",T5="Fenwick tree trainer (9)",T6="IZhO preparation (16)",T7="Network olympiad trainer (21)",T8="Python: strings and sets 11.2A (24)";
+const LVS={[T8]:["Q1 /2","Q2 /3","Q3 /2","Q4 /3","Q5 /2","Q6 /2","Q7 /2","Q8 /2","Q9 /2","Q10 /2","Q11 /2"],[T1]:["Type","Rule","Will it work","Builder","Clean-up","Boss","Final"],[T2]:["Command","Predict","Bugs","Builder","Rows","Gaps","Final"],[T3]:["Q1 /6","Q2 /7","Q3 /6","Q4 /7","Q5 /8","Q6 /6"],[T4]:["T1","T2","T3","T4","T5"],[T5]:["A","B","C","D","E","F","G","H","I"],[T6]:["A1","A2","B1","B2","C1","C2","D1","D2","E1","E2","F1","F2","G1","G2","H1","H2"],[T7]:["A1","A","A2","A3","B1","B","B2","B3","C1","C2","C","C3","D1","D2","D3","E1","E2","E3","F1","F2","F3"]};
 const topicOf=r=>r.topic||T1;
 const LS="sqlquest-teacher-v1";let R=[];try{R=JSON.parse(localStorage.getItem(LS))||[]}catch(e){}
 let sortK="cls",sortD=1;
@@ -58,7 +59,10 @@ async function loadSheet(){const url=window.CONFIG&&CONFIG.SHEET_URL;const st=do
   if(d.error){st.textContent="Неверный ключ учителя.";return}merge(d.rows);st.textContent="Загружено записей: "+d.rows.length+" · "+new Date().toLocaleTimeString()}
  catch(e){st.textContent="Не удалось загрузить: "+e.message}}
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
-function dec(c){c=c.trim();const pre=c.slice(0,5),salt={"SQT1.":"sqt1-dtc","SQT2.":"sqt2-dml","SQT4.":"sqt4-py5"}[pre];if(!salt)return null;let s=c.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+function decFA(c){const[b,sig]=c.slice(3).split(".");let s=b.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const j=decodeURIComponent(escape(atob(s)));
+ if(fnv("11.2A-strings-sets#kz"+j)!==sig)return "bad";const p=JSON.parse(j),lv=p.r.map(x=>x<0?0:x),t=lv.reduce((a,x)=>a+x,0);
+ return {name:p.n,cls:p.c,score:t,max:24,pct:Math.round(t*100/24),levels:lv,time:p.m,date:p.d+":00.000Z",attempt:1,topic:T8,paste:p.p,ans:{"Hints / tab leaves":p.h+" / "+p.l},src:"код"}}
+function dec(c){c=c.trim();if(c.startsWith("FA-"))return decFA(c);const pre=c.slice(0,5),salt={"SQT1.":"sqt1-dtc","SQT2.":"sqt2-dml","SQT4.":"sqt4-py5"}[pre];if(!salt)return null;let s=c.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
  const t=decodeURIComponent(escape(atob(s)));const k=t.lastIndexOf("|");const j=t.slice(0,k);if(fnv(j+salt)!==t.slice(k+1))return "bad";const o=JSON.parse(j);o.src="код";return o}
 function addCodes(){let ok=0,bad=0;const list=[];document.getElementById("codes").value.split(/\s+/).filter(Boolean).forEach(c=>{try{const o=dec(c);if(o&&o!=="bad"){list.push(o);ok++}else bad++}catch(e){bad++}});
  merge(list);document.getElementById("cst").textContent="Добавлено: "+ok+(bad?" · неверных/изменённых кодов: "+bad:"")}
@@ -66,8 +70,8 @@ function rows(){const c=document.getElementById("cls").value,tp=document.getElem
  if(document.getElementById("best").checked){const m=new Map();a.forEach(r=>{const k=r.name.toLowerCase()+"|"+r.cls;if(!m.has(k)||m.get(k).score<r.score)m.set(k,r)});a=[...m.values()]}
  return a.sort((x,y)=>{const A=x[sortK],B=y[sortK];return (A>B?1:A<B?-1:(x.name>y.name?1:-1))*sortD})}
 function sortBy(k){sortD=sortK==k?-sortD:1;sortK=k;draw()}
-function draw(){const ts=document.getElementById("topic"),tc=ts.value||T7;const tps=[...new Set([T7,T6,T5,T4,T3,T2,T1,...R.map(topicOf)])];
- ts.innerHTML=tps.map(t=>`<option ${t==tc?"selected":""}>${esc(t)}</option>`).join("");const LV=LVS[ts.value]||[];const isR=ts.value==T2,isA=ts.value==T3||ts.value==T4||ts.value==T5||ts.value==T6;
+function draw(){const ts=document.getElementById("topic"),tc=ts.value||T7;const tps=[...new Set([T8,T7,T6,T5,T4,T3,T2,T1,...R.map(topicOf)])];
+ ts.innerHTML=tps.map(t=>`<option ${t==tc?"selected":""}>${esc(t)}</option>`).join("");const LV=LVS[ts.value]||[];const isR=ts.value==T2,isA=ts.value==T3||ts.value==T4||ts.value==T5||ts.value==T6||ts.value==T8;
  const sel=document.getElementById("cls"),cur=sel.value;const cl=[...new Set(R.map(r=>r.cls))].sort();
  sel.innerHTML='<option value="">Все классы</option>'+cl.map(c=>`<option ${c==cur?"selected":""}>${esc(c)}</option>`).join("");
  const a=rows();const n=a.length,avg=n?Math.round(a.reduce((s,r)=>s+r.pct,0)/n):0;
@@ -77,6 +81,6 @@ function draw(){const ts=document.getElementById("topic"),tc=ts.value||T7;const 
  a.map(r=>`<tr class="${r.pct>=85?"hi":r.pct>=40?"mid":"lo"}"><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td style="white-space:nowrap"><b>${r.score}</b> / ${r.max}</td><td>${r.pct}</td><td>${r.time}</td><td>${r.attempt||1}</td><td>${esc((r.date||"").slice(0,16).replace("T"," "))}</td>${(r.levels||[]).map(x=>`<td>${x}</td>`).join("")}${isR?`<td style="min-width:180px">${esc(r.refl&&r.refl.learned||"")}</td><td style="min-width:140px">${esc(r.refl&&r.refl.hard||"")}</td><td>${esc(r.refl&&r.refl.conf?r.refl.conf.join(" / "):"")}</td>`:""}${isA?`<td>${r.paste||0}</td><td style="min-width:260px">${r.ans?`<details><summary>открыть</summary>${Object.keys(r.ans).map(k=>`<div style="margin:4px 0"><b>${esc(k)}${r.parts&&(r.parts[k]||r.parts[k.replace(/\d$/,"")])?" ("+(r.parts[k]||r.parts[k.replace(/\d$/,"")]).join("/")+")":""}:</b> <span style="white-space:pre-wrap;font-family:monospace">${esc(r.ans[k])}</span></div>`).join("")}</details>`:""}</td>`:""}</tr>`).join("")}
 function csv(){const tp=document.getElementById("topic").value,LV=LVS[tp]||[];const a=rows();const L=[["Задание","Фамилия, имя","Класс","Баллы","Макс","%","Минут","Попытка","Дата",...LV,"Что узнал","Что трудно","Уверенность INSERT","SELECT","UPDATE"]].concat(a.map(r=>[topicOf(r),r.name,r.cls,r.score,r.max,r.pct,r.time,r.attempt||1,r.date,...(r.levels||[]),r.refl?r.refl.learned:"",r.refl?r.refl.hard:"",...(r.refl&&r.refl.conf||[]),...(r.ans?Object.keys(r.ans).map(k=>k+": "+r.ans[k]):[])]));
  const t="﻿"+L.map(x=>x.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
- const u=URL.createObjectURL(new Blob([t],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download=(tp==T7?"Network_olympiad":tp==T6?"IZhO":tp==T5?"Fenwick":"SQL_Quest_"+(tp==T2?"DML":"DataTypes"))+"_results.csv";l.click()}
+ const u=URL.createObjectURL(new Blob([t],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download=(tp==T8?"Python_11_2A":tp==T7?"Network_olympiad":tp==T6?"IZhO":tp==T5?"Fenwick":"SQL_Quest_"+(tp==T2?"DML":"DataTypes"))+"_results.csv";l.click()}
 draw();
 </script></body></html>

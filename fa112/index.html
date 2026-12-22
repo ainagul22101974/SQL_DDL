@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formative assessment 11.2A: strings and sets</title>
+<meta name="claude:search" content="An online Python test laid out like a Word document: students answer questions on string functions, slices and sets, write code that runs in the browser and get instant feedback and hints. Pasting and copying are blocked and leaving the page is recorded. At the end the student sees the total score and the result goes to the teacher.">
+<script src="../config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#e6e8ec,#1b1d22);--page:light-dark(#fff,#26292f);--ink:light-dark(#1a1a1a,#e9eaee);--mute:light-dark(#5b6170,#a3a9b6);--line:light-dark(#9aa4bf,#4a5163);--navy:light-dark(#0b1f4b,#9db6ff);--head:#0b1f4b;--acc:light-dark(#c0114f,#ff5c93);--ok:light-dark(#11804a,#4fd492);--okbg:light-dark(#e6f5ed,#163a2a);--bad:light-dark(#c4122f,#ff7b8f);--badbg:light-dark(#fdeaee,#3d1a22);--shade:light-dark(#f2f4f9,#1e2127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 Arimo,Arial,sans-serif;overflow-x:clip}
+h1,h2{color:var(--navy);margin:0;line-height:1.15}
+pre,.scroll{overflow-x:auto}code,pre,textarea,.mono{font-family:Cousine,Consolas,monospace}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--page);color:var(--ink);padding:0 14px;font-weight:700}
+button.pri{background:var(--head);border-color:var(--head);color:#fff}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border-radius:4px;border:1px solid var(--line);background:var(--page);color:var(--ink);width:100%}
+.noselect{user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.ribbon{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px;flex-wrap:wrap;font-size:14px}
+.ribbon b{font-size:15px}
+.ribbon .sc{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ribbon .sc span{background:#ffffff1f;border-radius:4px;padding:4px 10px}
+.sheet{max-width:860px;margin:24px auto;background:var(--page);box-shadow:0 2px 12px #0003;padding:clamp(20px,6vw,72px) clamp(16px,7vw,80px)}
+.sheet h1{font-size:clamp(26px,4vw,34px)}
+.sub{color:var(--navy);font-size:18px;margin:4px 0 18px}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:middle}
+th{background:var(--head);color:#fff}
+.pass td:first-child{font-weight:700;width:34%}
+</style>
+<div class="ribbon"><b>Formative assessment · 11.2A</b><div class="sc"><span id="tLeaves">Tab leaves: 0</span><span id="tHints">Hints: 0</span><span id="tScore">Score: 0 / 24</span></div></div>
+<div class="sheet">
+  <h1>Formative Assessment</h1>
+  <div class="sub">Unit 11.2A Data structures: string functions, slices and sets</div>
+  <table class="pass">
+    <tr><td>Name</td><td><input id="nm" autocomplete="name" aria-label="Name"></td></tr>
+    <tr><td>Class</td><td><input id="cl" aria-label="Class" placeholder="e.g. 11A"></td></tr>
+    <tr><td>Total marks</td><td>24</td></tr>
+  </table>
+  <div id="startBox">
+    <p><b>Rules.</b> Type every answer yourself: paste, drag-and-drop and copy are blocked. Do not leave this page: each time you switch tabs it is recorded in your result. Each question can be checked <b>3 times</b>; your mark is from the last check. Use <b>Hint</b> if you are stuck (the number of hints is shown to the teacher). At the end press <b>Finish</b> to see your total and send the result to your teacher.</p>
+    <button class="pri" id="go">Start the test</button>
+  </div>
+  <div id="qs" hidden></div>
+  <div id="end" hidden></div>
+</div>
+
+<style>
+.q{margin-top:30px;padding-top:6px;border-top:2px solid var(--shade)}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.qh h2{font-size:21px}
+.mk{font-weight:700;color:var(--mute);white-space:nowrap}
+.q p{margin:8px 0}
+.q pre.given{background:var(--shade);border:1px solid var(--line);padding:10px 12px;margin:8px 0;font-size:15px}
+td.st{width:62%}
+td code{font-size:15px}
+textarea{font-size:15px;line-height:1.5;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--shade);color:var(--ink);padding:10px;resize:vertical;tab-size:4}
+textarea.ed{min-height:130px;white-space:pre;overflow:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.left{font-size:14px;color:var(--mute)}
+.fb{margin-top:8px;padding:9px 12px;border-left:4px solid;display:none;font-size:15px}
+.fb.ok{display:block;background:var(--okbg);border-color:var(--ok)}
+.fb.bad{display:block;background:var(--badbg);border-color:var(--bad)}
+.fb.info{display:block;background:var(--shade);border-color:var(--line)}
+.fb b{display:block}.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.fb div{margin-top:3px}
+.fb pre{margin:6px 0;padding:8px 10px;background:var(--page);border:1px solid var(--line);font-size:15px}
+input.ok,select.ok{border-color:var(--ok);background:var(--okbg)}
+input.bad,select.bad{border-color:var(--bad);background:var(--badbg)}
+.hint{margin-top:8px;padding:9px 12px;background:light-dark(#fff8e1,#3a3220);border-left:4px solid #e0a800;font-size:15px}
+.finish{margin-top:36px;padding-top:16px;border-top:2px solid var(--shade);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+#end h2{font-size:26px;margin:30px 0 8px}
+.big{font-size:56px;font-weight:700;color:var(--navy);line-height:1}
+.keybox{background:var(--shade);border:1px dashed var(--line);padding:12px;font-size:13px;word-break:break-all;margin:8px 0}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:9;padding:16px}
+.modal div{background:var(--page);max-width:440px;padding:24px;border-top:6px solid var(--acc)}
+.modal h2{color:var(--acc);font-size:22px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;z-index:10;max-width:90vw}
+</style>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=k=>String.fromCharCode(97+k);
+const SET_AFTER='print(type(students).__name__, "only numbers:", all(type(v) is int for v in students), sorted(v for v in students if type(v) is int))';
+
+/* ===== Questions ===== */
+const Q=[
+ {id:'q1',pts:2,type:'tf',text:'Determine whether each statement is True or False.',
+  items:[['A string can contain duplicate characters, while a set contains only unique elements.',true],
+   ['Individual elements of a set can be accessed using their indexes.',false],
+   ['After s.upper() the string s itself becomes uppercase.',false],
+   ['s.find("x") returns -1 if "x" is not in the string s.',true]],
+  hint:'Sets have no order and no indexes. Strings are immutable: methods return a NEW string.'},
+ {id:'q2',pts:3,type:'out',text:'Study the string functions and write the output of each statement.',
+  given:'s = "  Python Is Fun  "',
+  items:[['print(s.strip())','Python Is Fun'],['print(s.strip().upper())','PYTHON IS FUN'],['print(s.count("n"))','2'],
+   ['print(s.strip().find("Is"))','7'],['print(s.strip().replace(" ", "-"))','Python-Is-Fun'],['print(s.strip().split())',"['Python', 'Is', 'Fun']"]],
+  hint:'strip() removes outer spaces; find() returns the index of the first match, counting from 0; split() returns a list.'},
+ {id:'q3',pts:2,type:'out',text:'A program stores a ticket code in a string. Write the output of each statement.',
+  given:'ticket = "AB-2025-X7Q"',
+  items:[['print(ticket[-2])','7'],['print(ticket[3:7])','2025'],['print(ticket[:2])','AB'],['print(ticket[::2])','A-05XQ']],
+  hint:'Indexes start at 0. In [a:b] the character at b is NOT included. [::2] takes every second character.'},
+ {id:'q4',pts:3,type:'code',text:'A school library uses a set to store the ID numbers of students who borrowed books.',
+  given:'students = {201, 205, 210, 214}\nnew_students = "305, 210, 320, 201"',
+  ask:'Write Python code to add all elements from new_students to the students set without creating an additional set variable.',
+  hint:'Three steps: split() the string, convert each part with int(), add() it to the set.',
+  tests:[{setup:'students = {201, 205, 210, 214}\nnew_students = "305, 210, 320, 201"',after:SET_AFTER,o:'set only numbers: True [201, 205, 210, 214, 305, 320]',show:1},
+   {setup:'students = {1, 2}\nnew_students = "3, 4, 2"',after:SET_AFTER,o:'set only numbers: True [1, 2, 3, 4]'},
+   {setup:'students = {500}\nnew_students = "500, 1001, 77"',after:SET_AFTER,o:'set only numbers: True [77, 500, 1001]'}],
+  why:{'only numbers: False':'Your set contains text, not numbers: split the string and convert each part with int().'}},
+ {id:'q5',pts:2,type:'code',text:'Student 205 has returned all books.',given:'students = {201, 205, 210, 214, 305, 320}',
+  ask:'Write Python code to remove this student from the set and display the updated number of students.',
+  hint:'remove() or discard() deletes an element; len() gives the number of elements.',
+  tests:[{setup:'students = {201, 205, 210, 214, 305, 320}',o:'5',show:1},{setup:'students = {205, 1}',o:'1'},{setup:'students = {205, 7, 8, 9}',o:'3'}]},
+ {id:'q6',pts:2,type:'multi',text:'Study the program and write its output (three lines).',
+  given:'login = "  Dana_Lee2025  "\nlogin = login.strip()\nlogin = login.lower()\nlogin = login.replace("_", ".")\nprint(login)\nprint(len(login))\nprint(login.count("D"))',
+  ans:['dana.lee2025','12','0'],hint:'After lower() there is no capital "D" left. len() counts every character, including the dot.'},
+ {id:'q7',pts:2,type:'code',oneLine:true,text:'Every processed login ends with exactly four digits (the year). Generate an email by removing these digits and adding @school.kz.',
+  given:'login = "dana.lee2025"     # → dana.lee@school.kz',
+  ask:'Write ONE Python statement that generates and displays the email using the login variable.',
+  hint:'The slice login[:-4] drops the last four characters.',
+  tests:[{setup:'login = "dana.lee2025"',o:'dana.lee@school.kz',show:1},{setup:'login = "alex.smith2026"',o:'alex.smith@school.kz'},{setup:'login = "b.ospanov2024"',o:'b.ospanov@school.kz'}]},
+ {id:'q8',pts:2,type:'code',text:'A registration form receives a full name typed in any case, for example aSEL nurlan.',
+  given:'Input:  aSEL nurlan\nOutput: Asel Nurlan',
+  ask:'Write a program that reads the name with input() and displays it so that each word starts with a capital letter and the other letters are small.',
+  hint:'There is a string method that capitalises every word: title().',
+  tests:[{inp:'aSEL nurlan\n',o:'Asel Nurlan',show:1},{inp:'JOHN SMITH\n',o:'John Smith'},{inp:'dana\n',o:'Dana'}]},
+ {id:'q9',pts:2,type:'code',text:'A sentence is entered. Words are separated by one or more spaces.',
+  given:'Input:  Python Is Fun\nOutput: 3\n        python_is_fun',
+  ask:'Display the number of words on the first line, and on the second line all words in lowercase joined with "_".',
+  hint:'words = input().split() gives a list of words; len(words) counts them; "_".join(...) glues them together.',
+  tests:[{inp:'Python Is Fun\n',o:'3\npython_is_fun',show:1},{inp:'  Hello   World  \n',o:'2\nhello_world'},{inp:'DATA\n',o:'1\ndata'}]},
+ {id:'q10',pts:2,type:'code',text:'A phone number is correct if it starts with +7 and is followed by exactly 10 digits.',
+  given:'Input:  +77011234567   Output: YES\nInput:  87011234567    Output: NO',
+  ask:'Read a phone number and display YES if it is correct, otherwise NO.',
+  hint:'Use startswith("+7"), then check the rest p[2:] with isdigit() and len().',
+  tests:[{inp:'+77011234567\n',o:'YES',show:1},{inp:'87011234567\n',o:'NO',show:1},{inp:'+7701123456\n',o:'NO'},{inp:'+7701123456a\n',o:'NO'},{inp:'+77771112233\n',o:'YES'},{inp:'+770112345678\n',o:'NO'}]},
+ {id:'q11',pts:2,type:'code',text:'Given an even number n and two letters C1 and C2 on one line.',
+  given:'Input:  4 A b    Output: AbAb\nInput:  2 A b    Output: Ab',
+  ask:'Display a string of length n in which the letters alternate, starting with C1.',
+  hint:'n, c1, c2 = input().split(), then repeat (c1 + c2) int(n) // 2 times.',
+  tests:[{inp:'4 A b\n',o:'AbAb',show:1},{inp:'2 A b\n',o:'Ab',show:1},{inp:'6 x Y\n',o:'xYxYxY'},{inp:'10 0 1\n',o:'0101010101'}]}
+];
+const MAX=Q.reduce((a,q)=>a+q.pts,0),TRIES=3;
+
+/* ===== State ===== */
+const KEY='fa112a_v1';
+let st={name:'',cls:'',started:0,ans:{},res:{},tries:{},hints:{},paste:0,leaves:0,leaveMs:0,done:false,finishedAt:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const total=()=>Q.reduce((a,q)=>a+(st.res[q.id]||0),0);
+const fmt=x=>x%1?x.toFixed(1):String(x);
+const hintCount=()=>Object.keys(st.hints).length;
+function bar(){$('tLeaves').textContent='Tab leaves: '+st.leaves;$('tHints').textContent='Hints: '+hintCount();$('tScore').textContent='Score: '+fmt(total())+' / '+MAX}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
+
+/* ===== Python runner: Brython (Python in plain JavaScript) inside a Web Worker =====
+   It needs no extra downloads after its script has loaded, so it works under the artifact's security policy. */
+const PYRUN=String.raw`class _Out:
+    def __init__(self): self.p=[]; self.n=0
+    def write(self,s):
+        s=str(s); self.p.append(s); self.n+=len(s)
+        if self.n>100000: raise RuntimeError('too much output')
+        return len(s)
+    def flush(self): pass
+def _run(code,inp,setup,after):
+    o=_Out(); lines=inp.split('\n')
+    if lines and lines[-1]=='': lines.pop()
+    def _input(prompt=''):
+        if prompt!='': o.write(str(prompt))
+        if not lines: raise EOFError('EOF when reading a line')
+        return lines.pop(0)
+    def _print(*a,sep=' ',end='\n',file=None,flush=False):
+        o.write((' ' if sep is None else sep).join([str(x) for x in a])+('\n' if end is None else end))
+    g={'__name__':'__main__','input':_input,'print':_print}
+    kind='';msg='';line=0
+    try:
+        exec(setup,g)
+        c=compile(code,'solution.py','exec')
+        try:
+            exec(c,g)
+        except SystemExit:
+            pass
+        exec(after,g)
+    except BaseException as e:
+        kind=type(e).__name__; msg=str(e)
+        if isinstance(e,SyntaxError):
+            if e.filename!='solution.py': kind='ImportError'; msg='this module is not available'
+            else: line=e.lineno or 0; msg=str(e.msg)
+        else:
+            tb=e.__traceback__
+            while tb:
+                if tb.tb_frame.f_code.co_filename=='solution.py': line=tb.tb_lineno
+                tb=tb.tb_next
+    return [''.join(o.p),kind,msg,line]
+`;
+/* std: also load the standard library (5 MB), only for programs that import something */
+const worker=std=>`const PYRUN=${JSON.stringify(PYRUN)};
+const CDN=[${JSON.stringify(new URL('./',location.href).href)},'https://cdn.jsdelivr.net/npm/brython@3.15.1/','https://unpkg.com/brython@3.15.1/','https://cdnjs.cloudflare.com/ajax/libs/brython/3.15.1/'];
+function load(f){let err;for(const c of CDN){try{importScripts(c+f);return}catch(e){err=e}}throw err}
+let run;
+try{load('brython.min.js');if(${std})load('brython_stdlib.js');const B=self.__BRYTHON__;B.runPythonSource(PYRUN,'runner');
+ run=B.pyobj2jsobj(B.module_getattr(B.imported.runner,'_run'));run('print(1)','','','');postMessage({t:'ready'})}
+catch(e){postMessage({t:'fail',err:String(e&&e.message||e)})}
+onmessage=e=>{const{id,code,inp,setup,after}=e.data;
+ postMessage({t:'start',id});
+ try{const[out,kind,msg,line]=run(code,inp,setup,after);postMessage({t:'done',id,out,kind,msg,line})}
+ catch(x){postMessage({t:'done',id,out:'',kind:'Error',msg:String(x&&x.message||x),line:0})}};`;
+let wk,wkReady,seq=0,pyState='loading',withStd=false;
+function boot(){
+  pyState='loading';
+  wkReady=new Promise(r=>{
+    const end=ok=>{if(pyState==='loading'){pyState=ok?'ready':'failed';r(ok)}};
+    try{
+      wk=new Worker(URL.createObjectURL(new Blob([worker(withStd)],{type:'text/javascript'})));
+      wk.onmessage=e=>{if(e.data.t==='ready')end(true);if(e.data.t==='fail'){console.error('Python did not start:',e.data.err);end(false)}};
+      wk.onerror=()=>end(false);
+      setTimeout(()=>end(false),45000);
+    }catch(e){end(false)}
+  });
+}
+boot();
+async function runPy(code,t){
+  if(!withStd&&/^\s*(import|from)\s/m.test(code)){withStd=true;wk?.terminate();boot()}
+  else if(pyState==='failed'){wk?.terminate();boot()}
+  if(!await wkReady)return{fatal:true};
+  return new Promise(res=>{const id=++seq;let to;
+    const stop=r=>{clearTimeout(to);res(r)};
+    const limit=(ms,r)=>{clearTimeout(to);to=setTimeout(()=>{wk.terminate();boot();res(r)},ms)};
+    limit(45000,{fatal:true});
+    wk.onmessage=e=>{const d=e.data;if(d.id!==id)return;
+      if(d.t==='start')limit(4000,{out:'',kind:'TimeLimit',msg:'the program did not stop in 4 seconds',line:0});
+      else if(d.t==='done')stop(d)};
+    wk.postMessage({id,code,inp:t.inp||'',setup:t.setup||'',after:t.after||''});
+  });
+}
+
+/* ===== Error messages: which line, what is wrong, where to look ===== */
+const WORDS='print input int str float len set list dict tuple range sorted sum min max abs round type bool enumerate zip map reversed True False None if elif else for while in not and or def return import from break continue pass is'.split(' ');
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function similar(w,list){let best=null,bd=3;for(const x of new Set(list)){if(x===w)continue;const d=x.toLowerCase()===w.toLowerCase()?0:dist(w,x);if(d<bd&&d<Math.max(2,w.length/2)){bd=d;best=x}}return best}
+/* the line without its strings and comment; open = a quote that is never closed */
+function strip(l){let q='',o='';for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='\\')i++;else if(c===q){q='';o+='_'}}else if(c==='#')break;else if(c==='"'||c==="'")q=c;else o+=c}return{text:o,open:q}}
+function explain(r,q,code){
+  const src=code.split('\n'),{kind,msg}=r;let line=r.line||0,tip='';
+  const defined=()=>[...((q.tests[0].setup||'')+'\n'+code).matchAll(/(?:^|[\n;,])\s*([A-Za-z_]\w*)\s*(?=[=,])/g)].map(m=>m[1]);
+  if(kind==='IndentationError'&&/unexpected indent/.test(msg)){
+    let prev=null;for(let i=0;i<src.length;i++){const s=src[i];if(!s.trim()||s.trim().startsWith('#'))continue;
+      const ind=s.match(/^\s*/)[0].length;if(prev===null?ind>0:ind>prev.ind&&!prev.colon){line=i+1;break}
+      prev={ind,colon:/:\s*$/.test(strip(s).text)}}
+  }
+  const text=src[line-1]||'',s=strip(text),t=s.text.trim(),w=(t.match(/^[A-Za-z_]\w*/)||[''])[0];
+  if(kind==='SyntaxError'){
+    if(s.open&&!/'''|"""/.test(code))tip=`The text in this line starts with ${s.open} but the closing ${s.open} is missing.`;
+    else if(/never closed/.test(msg))tip=`The bracket ${msg.match(/'(.)'/)?.[1]||'('} is opened in this line but never closed. Count the opening and closing brackets.`;
+    else if(/unmatched|does not match/.test(msg))tip='There is an extra or wrong closing bracket. Count the opening and closing brackets in this line.';
+    else if(/expected ':'/.test(msg))tip='A colon : is missing at the end of this line (after if, elif, else, for, while or def).';
+    else if(/invalid character/.test(msg))tip=/[а-яёәғқңөұүһі]/i.test(s.text)?'There is a Cyrillic letter in the code. Switch the keyboard to English and type the word again.':'This character is not allowed in Python code. Use straight quotes "..." and the English keyboard.';
+    else if(/instead of '='/.test(msg)||/^(if|elif|while)\b[^=<>!]*[^=<>!]=[^=]/.test(t))tip='To compare two values use == (two signs). One = only saves a value in a variable.';
+    else if(/^print\s+[^(=]|^print\s*_/.test(t))tip='print needs round brackets: print(...).';
+    else if(/^(else|elif|except|finally)$/.test(w))tip=`There is no matching ${/^el/.test(w)?'if':'try'} above "${w}". Check that they start at the same position.`;
+    else if(w&&!WORDS.includes(w)&&/^\w+\s+[\w(]|^\w+\s*:$/.test(t)&&similar(w,WORDS))tip=`Check the word "${w}". Did you mean "${similar(w,WORDS)}"? Python commands are case-sensitive.`;
+    else tip='Python cannot read this line. Look for a missing comma, bracket, quote or operator here or at the end of the line above.';
+  }else if(kind==='IndentationError'||kind==='TabError'){
+    if(/expected an indented block/.test(msg))tip='This line must be moved to the right (4 spaces), because it belongs to the line above that ends with a colon.';
+    else if(/unexpected indent/.test(msg))tip='There are extra spaces at the start of this line. Start it at the same position as the line above.';
+    else tip='The spaces at the start of this line do not match the lines above. Use the same indent for the whole block.';
+  }else if(kind==='NameError'||kind==='UnboundLocalError'){
+    const n=msg.match(/'([^']+)'/)?.[1]||'',m=n&&similar(n,[...defined(),...WORDS]);
+    tip=/[а-яёәғқңөұүһі]/i.test(n)?`The word "${n}" contains a Cyrillic letter that looks like an English one. Switch the keyboard to English and type the word again.`:m?`Python does not know "${n}". Did you mean "${m}"?`:`Python does not know "${n}". Check the spelling, give the variable a value before you use it, and put text in quotes.`;
+  }else if(kind==='TypeError'){
+    if(/unsupported operand|can only concatenate|must be str|not supported between/.test(msg))tip='Text and a number (or other different types) are mixed in one operation. Check the type of each value: input() always gives text.';
+    else if(/not subscriptable/.test(msg))tip='You use [ ] on a value that has no indexes. Check the type of the variable before the brackets.';
+    else if(/not callable/.test(msg))tip='You put ( ) after something that is not a function. Check that a variable does not have the same name as a function, such as print or len.';
+    else if(/argument/.test(msg))tip='The function got the wrong number or type of arguments. Check what is inside its brackets.';
+    else tip='A value of the wrong type is used here. Check the type of each variable in this line.';
+  }else if(kind==='ValueError'){
+    if(/invalid literal/.test(msg))tip=`int() can convert only one whole number, but it got ${msg.split(': ').slice(1).join(': ')||'other text'}. Check what you pass to int().`;
+    else if(/unpack/.test(msg))tip='The number of variables on the left is not equal to the number of values on the right.';
+    else tip='The type is correct but the value does not fit this function. Print the value to see what it is.';
+  }else if(kind==='AttributeError'){
+    const m=msg.match(/'([^']+)' object has no attribute '([^']+)'/);
+    tip=m?`A value of type ${m[1]} has no method "${m[2]}". Check the spelling and the type of the variable before the dot.`:'There is no such method. Check the spelling after the dot.';
+  }else if(kind==='IndexError')tip='This index does not exist. The first index is 0 and the last one is len() - 1.';
+  else if(kind==='KeyError')tip='This element is not in the set or dictionary. Check its value and its type: 205 and "205" are different.';
+  else if(kind==='EOFError')tip='The program calls input() more times than there are input lines. Look at the example input and count its lines.';
+  else if(kind==='TimeLimit')tip='Look for a while loop that never ends: its condition must become False.';
+  else if(kind==='RecursionError')tip='A function calls itself without stopping.';
+  else if(kind==='ZeroDivisionError')tip='The number after / , // or % is 0 here.';
+  else if(/Import|ModuleNotFound|Javascript/.test(kind))tip='Something in this line is not available in this test. You can solve the task without importing modules.';
+  else tip=line?'Check this line.':'The program ran, but its result could not be checked. Do not delete or rename the given variables.';
+  const type=kind==='TimeLimit'?'Time limit':kind==='JavascriptError'?'Not available':kind;
+  const out=[{b:(line?`Error in line ${line}. `:'')+type+(kind==='JavascriptError'?'':': '+msg)}];
+  if(line&&text)out.push({code:`${line} | ${text}`});
+  out.push('Where to look: '+tip);
+  return out;
+}
+const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/^\n+|\n+$/g,'');
+const clean=s=>{let v=String(s).trim().replace(/"/g,"'").replace(/\s*,\s*/g,', ').replace(/\s+/g,' ');if(/^'.*'$/.test(v)&&!v.includes("', '"))v=v.slice(1,-1);return v};
+const half=x=>Math.round(x*2)/2;
+
+/* ===== Render ===== */
+function field(q){
+  const a=st.ans[q.id],lock=st.done||(st.tries[q.id]||0)>=TRIES?'disabled':'';
+  if(q.type==='tf')return `<table><tr><th>Statement</th><th>True / False</th></tr>${q.items.map((it,k)=>`<tr><td class="st noselect">${L(k)}) ${esc(it[0])}</td><td><select id="${q.id}_${k}" ${lock} aria-label="Answer ${L(k)}"><option value="">—</option><option value="T" ${a?.[k]==='T'?'selected':''}>True</option><option value="F" ${a?.[k]==='F'?'selected':''}>False</option></select></td></tr>`).join('')}</table>`;
+  if(q.type==='out')return `<table><tr><th>Python statement</th><th>Output</th></tr>${q.items.map((it,k)=>`<tr><td class="noselect">${L(k)}) <code>${esc(it[0])}</code></td><td><input id="${q.id}_${k}" class="mono guard" ${lock} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Output ${L(k)}" value="${esc(a?.[k]||'')}"></td></tr>`).join('')}</table>`;
+  if(q.type==='multi')return `<textarea id="${q.id}_t" class="guard" rows="4" ${lock} spellcheck="false" aria-label="Program output" placeholder="Write each line of output on its own line">${esc(a||'')}</textarea>`;
+  return `<p class="noselect"><b>${esc(q.ask)}</b></p><textarea class="ed guard" id="${q.id}_t" ${lock} spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code" placeholder="# type your code here">${esc(a||'')}</textarea>`;
+}
+function render(){
+  $('qs').innerHTML=Q.map((q,i)=>{const used=st.tries[q.id]||0;return `<section class="q" id="${q.id}">
+    <div class="qh"><h2>${i+1}.</h2><span class="mk" id="${q.id}_m">${st.res[q.id]!=null?fmt(st.res[q.id])+' / ':''}[${q.pts}]</span></div>
+    <div class="noselect"><p>${esc(q.text)}</p>${q.given?`<pre class="given">${esc(q.given)}</pre>`:''}</div>
+    ${field(q)}
+    <div class="btns"><button class="pri" data-c="${q.id}" ${st.done||used>=TRIES?'disabled':''}>Check</button><button data-h="${q.id}" ${st.done?'disabled':''}>Hint</button><span class="left" id="${q.id}_l">Checks left: ${TRIES-used}</span></div>
+    ${st.hints[q.id]?`<div class="hint noselect">${esc(q.hint)}</div>`:''}
+    <div class="fb" id="${q.id}_fb"></div>
+  </section>`}).join('')+(st.done?'':`<div class="finish"><span>Answered: <b id="cnt">${Object.keys(st.res).length}</b> of ${Q.length}</span><button class="pri" id="fin">Finish the test</button></div>`);
+  bar();
+}
+function fb(q,cls,title,lines=[]){
+  const f=$(q.id+'_fb');f.className='fb '+cls;f.innerHTML='';
+  const b=document.createElement('b');b.textContent=title;f.append(b);
+  lines.forEach(l=>{const d=document.createElement(l.code?'pre':l.b?'b':'div');d.textContent=l.code||l.b||l;if(l.b)d.style.marginTop='6px';f.append(d)});
+}
+
+/* ===== Checking ===== */
+async function check(q){
+  if(st.done||(st.tries[q.id]||0)>=TRIES)return;
+  let got=0;
+  if(q.type==='tf'||q.type==='out'){
+    const ans=[],wrong=[];let ok=0;
+    q.items.forEach((it,k)=>{const el=$(q.id+'_'+k),v=el.value;ans.push(v);
+      const right=q.type==='tf'?v===(it[1]?'T':'F'):clean(v)===clean(it[1]);
+      el.classList.toggle('ok',right);el.classList.toggle('bad',!right);
+      if(right)ok++;else wrong.push(L(k)+') '+(v?'incorrect':'no answer'));});
+    if(ans.every(v=>!String(v).trim())){fb(q,'bad','Answer the question first.');return}
+    st.ans[q.id]=ans;got=half(q.pts*ok/q.items.length);
+    ok===q.items.length?fb(q,'ok','All correct!'):fb(q,ok?'info':'bad',`${ok} of ${q.items.length} correct`,[wrong.join(', ')+'. Correct answers are marked green.']);
+  }else if(q.type==='multi'){
+    const v=$(q.id+'_t').value;if(!v.trim()){fb(q,'bad','Answer the question first.');return}
+    st.ans[q.id]=v;const lines=norm(v).split('\n').map(clean);let ok=0;const notes=[];
+    q.ans.forEach((a,k)=>{if(lines[k]===a)ok++;else notes.push(`Line ${k+1} is not correct.`)});
+    if(lines.length>q.ans.length){ok=Math.max(0,ok-1);notes.push('The program prints exactly '+q.ans.length+' lines.')}
+    got=half(q.pts*ok/q.ans.length);
+    got===q.pts?fb(q,'ok','All correct!'):fb(q,ok?'info':'bad',`${ok} of ${q.ans.length} lines correct`,notes);
+  }else{
+    const code=$(q.id+'_t').value;if(!code.trim()){fb(q,'bad','Write your code first.');return}
+    st.ans[q.id]=code;const btn=document.querySelector(`[data-c="${q.id}"]`);btn.disabled=true;
+    fb(q,'info','Checking… (the first Python start takes a few seconds)');
+    let pass=0,compiled=true;const notes=[],errs=[],seen=new Set();
+    for(let k=0;k<q.tests.length;k++){
+      const t=q.tests[k],r=await runPy(code,t);
+      if(r.fatal){btn.disabled=false;save();fb(q,'bad','Python did not start',['This check was not counted. Check the internet connection, then press Check again. If it does not help, reload the page: your code is saved.']);return}
+      const out=norm(r.out),ok=!r.kind&&out===norm(t.o);
+      if(ok){pass++;continue}
+      if(r.kind){
+        const key=r.kind+r.line;if(!seen.has(key)){seen.add(key);if(errs.length<6)errs.push(...explain(r,q,code))}
+        if(/^(SyntaxError|IndentationError|TabError)$/.test(r.kind)){compiled=false;break}
+        continue;
+      }
+      let why=null;
+      if(!why&&q.why)for(const[k2,v]of Object.entries(q.why))if(out.includes(k2))why=v;
+      if(!why&&t.inp&&/input\(\s*[^)\s]/.test(code))why='write input() with empty brackets: the text inside them is printed and becomes part of the output.';
+      if(!why)why=t.show?`expected “${t.o.replace(/\n/g,' / ')}”, got “${out.replace(/\n/g,' / ')||'nothing'}”`:'wrong result on hidden data — your code must work for any input, not only the example.';
+      notes.push(`Test ${k+1}${t.show?'':' (hidden)'}: ${why}`);
+    }
+    const lines=code.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#'));
+    const tooLong=q.oneLine&&lines.length>1;
+    got=half(q.pts*pass/q.tests.length);
+    if(tooLong){got=Math.max(0,Math.min(got,q.pts-1));notes.unshift(`The task asks for ONE statement, but you wrote ${lines.length} lines.`)}
+    pass===q.tests.length&&!tooLong?fb(q,'ok',`All ${pass} tests passed!`):fb(q,pass?'info':'bad',compiled?`${pass} of ${q.tests.length} tests passed`:'The program does not compile',[...errs,...[...new Set(notes)].slice(0,4)]);
+  }
+  st.tries[q.id]=(st.tries[q.id]||0)+1;st.res[q.id]=got;save();
+  const left=TRIES-st.tries[q.id];
+  $(q.id+'_m').textContent=`${fmt(got)} / [${q.pts}]`;
+  $(q.id+'_l').textContent=left?`Checks left: ${left}`:'No checks left: answer locked';
+  if(!left){document.querySelector(`[data-c="${q.id}"]`).disabled=true;$(q.id).querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true)}
+  else if(q.type==='code')document.querySelector(`[data-c="${q.id}"]`).disabled=false;
+  const c=$('cnt');if(c)c.textContent=Object.keys(st.res).length;
+  bar();
+}
+
+/* ===== Sending the result to the teacher's Google Sheet (address in ../config.js) ===== */
+const TOPIC='Python: strings and sets 11.2A (24)';
+function record(){
+  const ans={'Hints / tab leaves':hintCount()+' / '+st.leaves};
+  Q.forEach((q,i)=>{const a=st.ans[q.id];if(a!=null)ans['Q'+(i+1)]=(Array.isArray(a)?a.join(' | '):String(a)).slice(0,800)});
+  const t=total();
+  return{name:st.name,cls:st.cls,score:t,max:MAX,pct:Math.round(t*100/MAX),levels:Q.map(q=>st.res[q.id]||0),time:Math.round((st.finishedAt-st.started)/60000),
+    date:new Date(st.finishedAt).toISOString().slice(0,16)+':00.000Z',attempt:1,topic:TOPIC,ans,paste:st.paste};
+}
+let sending=false;
+async function sendResult(){
+  const url=window.CONFIG&&window.CONFIG.SHEET_URL,say=t=>{const e=$('sent');if(e)e.textContent=t};
+  if(st.sent)return say('Your result was sent to the teacher.');
+  if(!url||sending)return;
+  sending=true;say('Sending your result to the teacher…');
+  try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(record())});
+    st.sent=1;save();say('Your result was sent to the teacher.')}
+  catch(e){say('No connection: the result is not sent yet. Open this page again when you are online, or give the teacher the key below.')}
+  sending=false;
+}
+addEventListener('online',()=>{if(st.done)sendResult()});
+
+/* ===== Result key ===== */
+const SALT='11.2A-strings-sets#kz';
+function h32(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function makeKey(){
+  const p={v:1,n:st.name,c:st.cls,r:Q.map(q=>st.res[q.id]??-1),h:hintCount(),p:st.paste,l:st.leaves,lm:Math.round(st.leaveMs/1000),m:Math.round((st.finishedAt-st.started)/60000),d:new Date(st.finishedAt).toISOString().slice(0,16)};
+  const j=JSON.stringify(p);return 'FA-'+b64(j)+'.'+h32(SALT+j);
+}
+function showEnd(){
+  $('qs').hidden=false;render();
+  const t=total(),key=makeKey(),e=$('end');e.hidden=false;
+  e.innerHTML=`<h2>Your result</h2><div class="big">${fmt(t)} / ${MAX}</div><p>${Math.round(t/MAX*100)}% · hints used: ${hintCount()} · tab leaves: ${st.leaves} · paste attempts: ${st.paste}</p>
+  <table><tr><th>Question</th>${Q.map((q,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><td>Marks</td>${Q.map(q=>`<td>${st.res[q.id]!=null?fmt(st.res[q.id]):'0'}/${q.pts}</td>`).join('')}</tr></table>
+  <p id="sent" role="status" style="font-weight:700"></p>
+  <p><b>Your result key.</b> It is a spare copy: give it to your teacher if the result was not sent.</p><div class="keybox mono" id="key"></div>
+  <button class="pri" id="cp">Copy result key</button>`;
+  $('key').textContent=key;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(key);toast('Key copied')}catch(x){const r=document.createRange();r.selectNodeContents($('key'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select is ready: press Ctrl+C')}};
+  $('end').scrollIntoView({behavior:'smooth'});
+  sendResult();
+}
+function finish(){
+  const m=document.createElement('div');m.className='modal';
+  const unanswered=Q.length-Object.keys(st.res).length;
+  m.innerHTML=`<div><h2>Finish the test?</h2><p>${unanswered?`${unanswered} question(s) are not checked yet and will get 0. `:''}After finishing you cannot change your answers.</p><div class="btns"><button class="pri" id="y">Finish</button><button id="n">Back to the test</button></div></div>`;
+  document.body.append(m);$('y').onclick=()=>{m.remove();st.done=true;st.finishedAt=Date.now();save();showEnd()};$('n').onclick=()=>m.remove();
+}
+
+/* ===== Anti-copy / anti-paste ===== */
+function blocked(m){if(st.done)return;st.paste++;save();bar();toast(m||'Pasting is not allowed. The attempt is recorded.')}
+document.addEventListener('paste',e=>{if(e.target.closest?.('#qs')){e.preventDefault();blocked()}},true);
+document.addEventListener('drop',e=>{if(e.target.closest?.('#qs')){e.preventDefault();blocked()}},true);
+document.addEventListener('copy',e=>{if(e.target.closest?.('#qs')&&!st.done)e.preventDefault()},true);
+document.addEventListener('cut',e=>{if(e.target.closest?.('#qs'))e.preventDefault()},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#qs')&&!st.done)e.preventDefault()});
+document.addEventListener('beforeinput',e=>{if(!e.target.classList?.contains('guard'))return;
+  if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType)){e.preventDefault();blocked()}},true);
+const prevVal=new WeakMap();
+document.addEventListener('focusin',e=>{if(e.target.classList?.contains('guard'))prevVal.set(e.target,e.target.value)});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList?.contains('guard'))return;
+  const p=prevVal.get(t)??'';
+  if(t.value.length-p.length>15){t.value=p;blocked('A large inserted fragment was removed. The attempt is recorded.');return}
+  prevVal.set(t,t.value);const id=t.id.split('_')[0],q=Q.find(x=>x.id===id);
+  if(q&&(q.type==='code'||q.type==='multi')){st.ans[id]=t.value;save()}
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.classList?.contains('guard')&&((e.ctrlKey||e.metaKey)&&/^[vV]$/.test(e.key)||e.shiftKey&&e.key==='Insert')){e.preventDefault();blocked();return}
+  if(t.tagName==='TEXTAREA'&&t.classList.contains('ed')){
+    let ins=null;
+    if(e.key==='Tab'&&!e.shiftKey)ins='    ';
+    else if(e.key==='Enter'){const a=t.value.slice(0,t.selectionStart),line=a.slice(a.lastIndexOf('\n')+1);ins='\n'+line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':'')}
+    if(ins!==null){e.preventDefault();t.setRangeText(ins,t.selectionStart,t.selectionEnd,'end');prevVal.set(t,t.value);st.ans[t.id.split('_')[0]]=t.value;save()}
+  }
+});
+
+/* ===== Leaving the page ===== */
+let away=0;
+document.addEventListener('visibilitychange',()=>{
+  if(!st.started||st.done)return;
+  if(document.hidden){away=Date.now();st.leaves++;save();bar()}
+  else if(away){st.leaveMs+=Date.now()-away;away=0;save();
+    if(!document.querySelector('.modal.leave')){const m=document.createElement('div');m.className='modal leave';
+      m.innerHTML=`<div><h2>You left the test page</h2><p>Times left: <b>${st.leaves}</b>. This is included in your result key and your teacher will see it. Stay on this page until you finish.</p><button class="pri">Back to the test</button></div>`;
+      document.body.append(m);m.querySelector('button').onclick=()=>m.remove();m.querySelector('button').focus()}}
+});
+
+/* ===== Events ===== */
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='fin')return finish();
+  const q=Q.find(x=>x.id===(b.dataset.c||b.dataset.h));if(!q)return;
+  if(b.dataset.c)check(q);
+  else if(!st.hints[q.id]){st.hints[q.id]=1;save();const h=document.createElement('div');h.className='hint noselect';h.textContent=q.hint;$(q.id+'_fb').before(h);bar()}
+});
+$('go').onclick=()=>{
+  const n=$('nm').value.trim(),c=$('cl').value.trim();
+  if(n.length<3){toast('Enter your name');$('nm').focus();return}
+  if(!c){toast('Enter your class');$('cl').focus();return}
+  st.name=n;st.cls=c;st.started=Date.now();save();start();
+};
+function start(){
+  $('startBox').hidden=true;$('qs').hidden=false;$('nm').disabled=true;$('cl').disabled=true;render();
+}
+$('nm').value=st.name;$('cl').value=st.cls;
+if(st.done){$('startBox').hidden=true;$('nm').disabled=true;$('cl').disabled=true;showEnd()}
+else if(st.started)start();
+else bar();
+}
+</script>
+</body>
+</html>
