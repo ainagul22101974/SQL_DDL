@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажёр олимпиадных задач</title>
+<meta name="claude:search" content="Тренажёр по олимпиадному программированию на русском: 21 задача на подсчёт, цифры, отрезки сгруппированы по годам олимпиады, с генератором тестов, проверкой ответа, подсказками, решениями на C++ и Python и пробным туром на время. Жёлтая шапка с выбором задач. Informatics olympiad practice trainer, competitive programming.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#f2f3f4,#1b2127);--mute:light-dark(#59626b,#a5afb8);--line:light-dark(#d5d9dd,#38414a);--ok:light-dark(#0b6b4f,#6fdcb4);--bad:light-dark(#b3261e,#ff9c92);--y:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0;letter-spacing:-.02em}h2{font-size:28px;line-height:1.15;margin:0 0 8px}h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+button,summary{font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button{border:0;border-radius:8px;padding:8px 16px;background:var(--ink);color:var(--bg)}
+button.q{background:var(--soft);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+pre{overflow-x:auto;background:var(--soft);padding:12px 14px;border-radius:8px;margin:0 0 12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script src="../config.js"></script>
+<script src="../sync.js"></script>
+</head><body>
+<style>
+header{background:var(--y);color:#101418;padding-block:26px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.sc{font-size:16px;font-weight:600}.sc b{font-size:30px;font-weight:800}
+header select{font:inherit;font-weight:600;min-height:44px;max-width:100%;padding:8px 10px;border:0;border-radius:8px;background:#fff6cf;color:#101418}header button{background:#101418;color:#fff}
+#pick{margin-top:22px}.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:12px}.gr+.gr{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pick h2{font-size:16px;margin:0 0 6px}
+#pick button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px;width:100%;text-align:left;background:#fff6cf;color:#101418;margin-bottom:4px;padding:8px 12px;font-weight:600;line-height:1.25;align-items:center}
+#pick button[aria-pressed=true]{background:#101418;color:#fff}
+#pick b{font-weight:800}
+@media(max-width:640px){.gr,.gr+.gr{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:8px}#pick section{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:8px;align-items:center}#pick h2{margin:0;font-size:15px}#pick section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pick button{display:block;text-align:center;padding:4px;line-height:1.2;font-size:14px}#pick .n{display:none}#pick i{display:block}}
+#pick i{font-style:normal;font-size:14px}
+</style>
+<div id="whoBar" style="background:#101418;color:#fff;padding:10px 0"><div class="in" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
+<label style="display:flex;gap:6px;align-items:center;font-weight:600">Ученик <input id="wname" placeholder="Фамилия Имя" autocomplete="off" style="font:inherit;min-height:40px;padding:4px 10px;border-radius:8px;border:0;width:210px"></label>
+<label style="display:flex;gap:6px;align-items:center;font-weight:600">Класс <input id="wcls" placeholder="9A" autocomplete="off" style="font:inherit;min-height:40px;padding:4px 10px;border-radius:8px;border:0;width:80px"></label>
+<button id="wgo" style="min-height:40px;padding:0 14px;border-radius:8px;border:0;font-weight:700;background:var(--y);color:#101418;cursor:pointer">Сохранить</button>
+<span id="wnote" style="font-size:14px;opacity:.85">Впишите фамилию, имя и класс — тогда учитель увидит ваши баллы.</span></div></div>
+<header><div class="in"><div class="top"><h1>Тренажёр олимпиадных задач</h1><div class="sc"><b id="sum">0</b> из 2100 баллов</div><div class="row" style="margin:0"><select id="which" aria-label="Какой тур"><option value="0">2019–2020, 1-й тур</option><option value="1">2019–2020, 2-й тур</option><option value="2">2021–2022, 9 класс</option><option value="3">2025–2026</option><option value="r">Случайные тренировочные</option></select><button id="tour">Начать пробный тур</button></div></div>
+<p id="tmsg" role="status" style="margin:12px 0 0;font-weight:600">Выберите задачу. Пробный тур: три задачи выбранного года, 90 минут, без подсказок.</p>
+<nav id="pick" aria-label="Задачи"></nav></div></header>
+<style>
+main{padding-block:32px 56px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}@media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}}
+.lv{display:flex;gap:6px;margin-bottom:12px}.lv button{flex:1;padding:6px;background:var(--soft);color:var(--ink);line-height:1.25;font-size:15px}.lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+textarea{width:100%;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+label{font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+#ver{white-space:pre-line;font-weight:700;min-height:3em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ex pre{min-height:48px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{padding:10px 0}
+svg{display:block;width:100%;height:auto;max-width:520px}svg text{font:600 14px Manrope,sans-serif;fill:var(--ink)}
+.m{color:var(--mute);font-size:15px}
+</style>
+<main class="in"><div class="g">
+<article><h2 id="ttl"></h2><p class="m" id="src"></p><p id="txt"></p><h3>Входные данные</h3><p id="inp"></p><h3>Выходные данные</h3><p id="out"></p><h3>Пример</h3><div class="ex"><div>Ввод<pre id="ei"></pre></div><div>Вывод<pre id="eo"></pre></div></div></article>
+<section aria-label="Проверка"><h2>Проверьте программу</h2><p>Скопируйте тест, запустите на нём свою программу и вставьте то, что она вывела.</p>
+<div class="lv" id="lv"></div><p class="m" id="lim"></p>
+<div>Входной тест</div><pre id="tin" style="max-height:190px;white-space:pre"></pre>
+<div class="row"><button id="copy">Скопировать тест</button><button class="q" id="fresh">Другой тест</button></div>
+<label for="ans">Вывод вашей программы</label><textarea id="ans" rows="3" spellcheck="false"></textarea>
+<div class="row"><button id="check">Проверить</button></div><p id="ver" role="status"></p></section></div>
+<div class="g" style="margin-top:28px" id="help"><section><h2>Идея</h2><p id="idea"></p><div id="fig"></div></section>
+<section><h2>Если не получается</h2><div id="hints"></div></section></div>
+<p id="nohelp" class="m" hidden>Идеи, подсказки и решения откроются после завершения тура.</p>
+<p class="m" style="margin-top:32px">Страница не запускает код, поэтому время следите сами: на большом тесте программа должна работать не дольше 1 секунды (в «Учебных группах» — 2 секунд). Задачи под годами взяты с олимпиад, тренировочные составлены отдельно. Баллы хранятся только в этом браузере.</p></main>
+<script>
+{
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const rb=(r,h)=>1n+(BigInt(Math.floor(r()*2**30))*(1n<<30n)+BigInt(Math.floor(r()*2**30)))%h;
+const nums=s=>s.trim().split(/\s+/).map(Number);
+const one=(...h)=>(r,l)=>String(ri(r,l?Math.floor(h[l]*.8):5,h[l]));
+const two=(...h)=>(r,l)=>{let a=rb(r,h[l]),b=rb(r,h[l]);return a<b?a+' '+b:b+' '+a};
+const cnt=(X,A)=>{if(X<=0n)return 0n;const s=String(X),n=s.length,k=BigInt(A.length),z=A.includes('0')?1n:0n;let t=0n;for(let l=1;l<n;l++)t+=(k-z)*k**BigInt(l-1);for(let i=0;i<n;i++){const c=[...A].filter(d=>d<s[i]&&!(i==0&&d=='0')).length;t+=BigInt(c)*k**BigInt(n-1-i);if(!A.includes(s[i]))return t}return t+1n};
+const rng=A=>s=>{const[a,b]=s.split(' ').map(BigInt);return String(cnt(b,A)-cnt(a-1n,A))};
+const seg=(r,m)=>{const a=ri(r,1,m),b=ri(r,1,m);return[Math.min(a,b),Math.max(a,b)]};
+const S3=[8,3000,100000];
+const ops=(r,l)=>{const n=l?S3[l]:ri(r,3,8),m=l?S3[l]:ri(r,4,8),o=[];for(let i=0;i<n;i++)o.push(i&&r()<.15?[...o[ri(r,0,i-1)]]:[...seg(r,m),ri(r,1,l?1000:5)]);return[n,m,o]};
+const fill=(m,o)=>{const d=Array(m+2).fill(0);for(const[a,b,x]of o){d[a]+=x;d[b+1]-=x}for(let i=1;i<=m;i++)d[i]+=d[i-1];return d};
+const rd=s=>{const v=nums(s),[n,m]=v,o=[];for(let i=0;i<n;i++)o.push(v.slice(2+3*i,5+3*i));return{n,m,o,a:v.slice(2+3*n)}};
+const cf=A=>String.raw`#include <iostream>
+#include <string>
+using namespace std;
+
+string A = "${A}";              // разрешённые цифры
+
+// сколько подходящих чисел от 1 до x
+long long f(long long x) {
+    if (x <= 0) return 0;
+    string s = to_string(x);
+    int n = s.size();
+    long long k = A.size(), res = 0, p = 1;
+    for (int len = 1; len < n; len++) {   // числа короче x
+        res += (k - 1) * p;               // первая цифра не 0
+        p *= k;
+    }
+    for (int i = 0; i < n; i++) {         // числа той же длины
+        long long c = 0;
+        for (char d : A)
+            if (d < s[i] && !(i == 0 && d == '0')) c++;
+        res += c * p;
+        p /= k;
+        if (A.find(s[i]) == string::npos) return res;
+    }
+    return res + 1;                       // само число x
+}
+
+int main() {
+    long long l, r;
+    cin >> l >> r;
+    cout << f(r) - f(l - 1);
+}`;
+const pf=A=>String.raw`A = "${A}"   # разрешённые цифры
+
+def f(x):                     # сколько подходящих чисел от 1 до x
+    if x <= 0:
+        return 0
+    s = str(x)
+    n = len(s)
+    k = len(A)
+    res = 0
+    for length in range(1, n):
+        res += (k - 1) * k ** (length - 1)
+    for i in range(n):
+        c = 0
+        for d in A:
+            if d < s[i] and not (i == 0 and d == "0"):
+                c += 1
+        res += c * k ** (n - 1 - i)
+        if s[i] not in A:
+            return res
+    return res + 1
+
+l, r = map(int, input().split())
+print(f(r) - f(l - 1))`;
+const cm=b=>`#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+${b}
+}`;
+const N6=['N ≤ 100','N ≤ 5000','N ≤ 1 000 000'],NM=['n, m ≤ 8','n, m ≤ 3000','n, m ≤ 100 000'];
+const T=[
+{n:'Подсчёт',idea:'Не перебирайте все варианты сразу. Закрепите одно число и посчитайте, сколько вариантов остаётся для второго. На рисунке N = 6: столбец показывает, сколько третьих сторон b подходит для каждой равной стороны a.'},
+{n:'Цифры',idea:'Считайте числа по цифрам, а не по одному. Каждая позиция выбирается отдельно, и количества вариантов перемножаются. На рисунке двузначные числа из чётных цифр: первая цифра не может быть нулём.'},
+{n:'Отрезки',idea:'Чтобы прибавить x на отрезке, хватит двух записей: +x в начале и −x сразу после конца. Нарастающая сумма восстановит все значения. На рисунке стаканы из примера задачи «Ресторан»: пунктиром показано, сколько должно быть налито, цветом — сколько есть.'},
+{n:'2-й тур 2019–2020'},{n:'2-й этап 2025–2026'}];
+const P=[
+{id:'A1',t:0,n:'Ровно две равные',x:'Посчитайте треугольники с целыми сторонами от 1 до N, у которых ровно две стороны равны. Равносторонние не подходят. Треугольники, которые отличаются только порядком сторон, считаются одинаковыми.',i:'Одно натуральное число N.',o:'Количество треугольников.',e:'4',L:N6,g:one(100,5000,1e6),s:s=>{const n=+s,k=n>>1;return String(k*k+(n-k)*n-n)},
+h:['Пусть равные стороны a, третья b. Какие b подходят для данного a?','b от 1 до min(N, 2a − 1), но b ≠ a. Значит, вариантов на один меньше.'],
+c:cm(`    long long n, ans = 0;
+    cin >> n;
+    for (long long a = 1; a <= n; a++)
+        ans += min(n, 2 * a - 1) - 1;   // минус случай b = a
+    cout << ans;`),
+p:`n = int(input())
+ans = 0
+for a in range(1, n + 1):
+    ans += min(n, 2 * a - 1) - 1   # минус случай b = a
+print(ans)`},
+{id:'A',t:0,n:'Равнобедренные треугольники',orig:1,x:'Посчитайте треугольники с целыми сторонами от 1 до N, у которых хотя бы две стороны равны. Каждая сторона должна быть меньше суммы двух других.',i:'Одно натуральное число N.',o:'Количество треугольников.',e:'4',L:N6,g:one(100,5000,1e6),s:s=>{const n=+s,k=n>>1;return String(k*k+(n-k)*n)},
+h:['Равные стороны a, третья b. Условие треугольника: b < 2a.','Для каждого a подходит min(N, 2a − 1) значений b. Сложите их одним циклом.','Ответ для большого N не помещается в int. Нужен long long.'],
+c:cm(`    long long n, ans = 0;
+    cin >> n;
+    for (long long a = 1; a <= n; a++)
+        ans += min(n, 2 * a - 1);
+    cout << ans;`),
+p:`n = int(input())
+ans = 0
+for a in range(1, n + 1):
+    ans += min(n, 2 * a - 1)
+print(ans)`},
+{id:'A2',t:0,n:'Прямоугольники',x:'Сколько разных прямоугольников с целыми сторонами a и b можно сделать, если a + b ≤ N? Прямоугольники 2×3 и 3×2 считаются одинаковыми.',i:'Одно натуральное число N (N ≥ 2).',o:'Количество прямоугольников.',e:'5',L:N6,g:one(100,5000,1e6),s:s=>{const n=+s,k=n>>1;return String(k*(n-k))},
+h:['Чтобы не считать дважды, договоритесь, что a ≤ b.','При данном a число b идёт от a до N − a. Сколько это чисел?','Чисел от a до N − a ровно N − 2a + 1. Сложите это для a от 1 до N / 2.'],
+c:cm(`    long long n, ans = 0;
+    cin >> n;
+    for (long long a = 1; 2 * a <= n; a++)
+        ans += n - 2 * a + 1;
+    cout << ans;`),
+p:`n = int(input())
+ans = 0
+for a in range(1, n // 2 + 1):
+    ans += n - 2 * a + 1
+print(ans)`},
+{id:'A3',t:0,n:'Все треугольники',x:'Посчитайте все треугольники с целыми сторонами от 1 до N. Треугольники, которые отличаются только порядком сторон, считаются одинаковыми.',i:'Одно натуральное число N.',o:'Количество треугольников.',e:'3',L:N6,g:one(100,5000,1e6),s:s=>{let t=0n;for(let c=1;c<=+s;c++)t+=BigInt(Math.floor((c+1)*(c+1)/4));return String(t)},
+h:['Упорядочите стороны: a ≤ b ≤ c. Останется проверить только a + b > c.','Закрепите c и b. Тогда a идёт от c − b + 1 до b, это 2b − c чисел, если 2b > c.','Для каждого c сумма этих количеств равна (c + 1)² / 4 с делением нацело. Проверьте на c = 1, 2, 3: получится 1, 2, 4.'],
+c:cm(`    long long n, ans = 0;
+    cin >> n;
+    for (long long c = 1; c <= n; c++)      // c - большая сторона
+        ans += (c + 1) * (c + 1) / 4;
+    cout << ans;`),
+p:`n = int(input())
+ans = 0
+for c in range(1, n + 1):      # c - большая сторона
+    ans += (c + 1) * (c + 1) // 4
+print(ans)`},
+{id:'B1',t:1,n:'Сколько чётных цифр',x:'Дано натуральное число N. Посчитайте, сколько чётных цифр в его записи. Ноль — чётная цифра.',i:'Одно натуральное число N.',o:'Количество чётных цифр.',e:'20461',L:['N ≤ 100','N ≤ 1 000 000','N ≤ 10¹⁸'],g:(r,l)=>String(rb(r,[100n,10n**6n,10n**18n][l])),s:s=>String([...s].filter(d=>+d%2==0).length),
+h:['Последняя цифра числа — это N % 10.','Чтобы убрать последнюю цифру, разделите N на 10 нацело. Повторяйте, пока N больше 0.'],
+c:cm(`    long long n;
+    int cnt = 0;
+    cin >> n;
+    while (n > 0) {
+        if (n % 10 % 2 == 0) cnt++;   // последняя цифра
+        n /= 10;                      // убираем её
+    }
+    cout << cnt;`),
+p:`n = int(input())
+cnt = 0
+while n > 0:
+    if n % 10 % 2 == 0:   # последняя цифра
+        cnt += 1
+    n //= 10              # убираем её
+print(cnt)`},
+{id:'B',t:1,n:'Чётные цифры',orig:1,x:'Даны натуральные числа L и R. Сколько чисел от L до R включительно состоит только из чётных цифр?',i:'Два числа L и R, L ≤ R.',o:'Количество подходящих чисел.',e:'3 10',L:['L, R ≤ 100','L, R ≤ 1 000 000','L, R ≤ 10¹⁰'],g:two(100n,10n**6n,10n**10n),s:rng('02468'),
+h:['Пусть f(X) — количество подходящих чисел от 1 до X. Тогда ответ равен f(R) − f(L − 1).','Чисел длины len из чётных цифр всего 4 · 5 · 5 · … : первая цифра 2, 4, 6 или 8, остальные любые из пяти.','Числа той же длины, что X, считайте слева направо. На очередной позиции поставьте чётную цифру меньше, чем у X: остальные позиции свободны, это степень пятёрки. Если цифра X нечётная, дальше идти нельзя.'],c:cf('02468'),p:pf('02468')},
+{id:'B2',t:1,n:'k-е чётное',x:'Выпишем по возрастанию все натуральные числа, у которых все цифры чётные: 2, 4, 6, 8, 20, 22, 24, … Найдите k-е число.',i:'Одно натуральное число k.',o:'k-е число в этом ряду.',e:'7',L:['k ≤ 100','k ≤ 1 000 000','k ≤ 10¹²'],g:(r,l)=>String(rb(r,[100n,10n**6n,10n**12n][l])),s:s=>[...BigInt(s).toString(5)].map(d=>d*2).join(''),
+h:['Разделите все цифры ряда на 2: 1, 2, 3, 4, 10, 11, 12, … Что это за числа?','Это обычный счёт в пятеричной системе. Переведите k в неё и удвойте каждую цифру.'],
+c:String.raw`#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    long long k;
+    string s;
+    cin >> k;
+    while (k > 0) {
+        s = char('0' + k % 5 * 2) + s;   // цифра в системе 5, удвоенная
+        k /= 5;
+    }
+    cout << s;
+}`,
+p:`k = int(input())
+s = ""
+while k > 0:
+    s = str(k % 5 * 2) + s   # цифра в системе 5, удвоенная
+    k //= 5
+print(s)`},
+{id:'B3',t:1,n:'Без четвёрок',x:'Сколько чисел от L до R включительно не содержит цифру 4?',i:'Два натуральных числа L и R, L ≤ R.',o:'Количество подходящих чисел.',e:'1 50',L:['L, R ≤ 100','L, R ≤ 1 000 000','L, R ≤ 10¹⁸'],g:two(100n,10n**6n,10n**18n),s:rng('012356789'),
+h:['Это задача «Чётные цифры», только разрешённых цифр теперь девять.','Снова f(R) − f(L − 1). Первая цифра выбирается 8 способами, каждая следующая — 9.'],c:cf('012356789'),p:pf('012356789')},
+{id:'C1',t:2,n:'Сумма на отрезке',x:'Дан массив из n чисел и q отрезков. Для каждого отрезка посчитайте сумму элементов от l до r. Выведите наибольшую из этих сумм.',i:'В первой строке n и q. Во второй n целых чисел от −1000 до 1000. В следующих q строках по два числа l и r (1 ≤ l ≤ r ≤ n).',o:'Наибольшая сумма.',e:'5 3\n1 -2 3 4 -1\n1 2\n3 4\n2 5',L:['n, q ≤ 8','n, q ≤ 3000','n, q ≤ 100 000'],g:(r,l)=>{const n=l?S3[l]:ri(r,4,8),q=l?S3[l]:ri(r,2,6);return n+' '+q+'\n'+Array.from({length:n},()=>ri(r,l?-1000:-9,l?1000:9)).join(' ')+'\n'+Array.from({length:q},()=>seg(r,n).join(' ')).join('\n')},s:s=>{const v=nums(s),[n,q]=v,p=[0];for(let i=0;i<n;i++)p.push(p[i]+v[2+i]);let b=-Infinity;for(let i=0;i<q;i++)b=Math.max(b,p[v[3+n+2*i]]-p[v[2+n+2*i]-1]);return String(b)},
+h:['Пусть p[i] — сумма первых i чисел. Её легко посчитать за один проход.','Сумма от l до r равна p[r] − p[l − 1].','Все суммы могут быть отрицательными, поэтому не начинайте максимум с нуля.'],
+c:cm(`    int n, q;
+    cin >> n >> q;
+    vector<long long> p(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        p[i] = p[i - 1] + x;
+    }
+    long long best = -1e18;
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        best = max(best, p[r] - p[l - 1]);
+    }
+    cout << best;`),
+p:`import sys
+v = list(map(int, sys.stdin.buffer.read().split()))
+n, q = v[0], v[1]
+p = [0] * (n + 1)
+for i in range(1, n + 1):
+    p[i] = p[i - 1] + v[1 + i]
+best = -10 ** 18
+pos = 2 + n
+for _ in range(q):
+    l, r = v[pos], v[pos + 1]
+    pos += 2
+    best = max(best, p[r] - p[l - 1])
+print(best)`},
+{id:'C2',t:2,n:'Самый полный стакан',x:'Есть m пустых стаканов и n официантов. Официант номер i наливает по x мл в каждый стакан от l до r. Найдите, сколько напитка в самом полном стакане и какой у него номер.',i:'В первой строке n и m. В следующих n строках по три числа l, r, x (1 ≤ l ≤ r ≤ m, 1 ≤ x ≤ 1000).',o:'Два числа: количество миллилитров и номер стакана. Если таких стаканов несколько, выведите наименьший номер.',e:'3 5\n1 3 2\n2 5 4\n3 4 1',L:NM,g:(r,l)=>{const[n,m,o]=ops(r,l);return n+' '+m+'\n'+o.map(x=>x.join(' ')).join('\n')},s:s=>{const{m,o}=rd(s),f=fill(m,o);let b=1;for(let i=2;i<=m;i++)if(f[i]>f[b])b=i;return f[b]+' '+b},
+h:['Прямой способ: для каждого официанта пройти все его стаканы. Для n = m = 100 000 это слишком долго.','Заведите массив d. Для каждого официанта: d[l] += x и d[r + 1] −= x.','Количество в стакане i равно d[1] + d[2] + … + d[i].'],
+c:cm(`    int n, m;
+    cin >> n >> m;
+    vector<long long> d(m + 2, 0);
+    while (n--) {
+        int l, r, x;
+        cin >> l >> r >> x;
+        d[l] += x;
+        d[r + 1] -= x;
+    }
+    long long best = -1;
+    int num = 0;
+    for (int i = 1; i <= m; i++) {
+        d[i] += d[i - 1];          // теперь d[i] - сколько в стакане i
+        if (d[i] > best) {
+            best = d[i];
+            num = i;
+        }
+    }
+    cout << best << " " << num;`),
+p:`import sys
+v = list(map(int, sys.stdin.buffer.read().split()))
+n, m = v[0], v[1]
+d = [0] * (m + 2)
+pos = 2
+for _ in range(n):
+    l, r, x = v[pos], v[pos + 1], v[pos + 2]
+    pos += 3
+    d[l] += x
+    d[r + 1] -= x
+best, num = -1, 0
+for i in range(1, m + 1):
+    d[i] += d[i - 1]        # теперь d[i] - сколько в стакане i
+    if d[i] > best:
+        best, num = d[i], i
+print(best, num)`},
+{id:'C',t:2,n:'Ресторан',orig:1,x:'Есть m пустых стаканов и n официантов. Официант номер i должен налить по x мл в каждый стакан от l до r. Ровно один официант проспал, остальные всё сделали. Известно, сколько напитка в каждом стакане. Найдите всех, кто мог проспать.',i:'В первой строке n и m. В следующих n строках по три числа l, r, x (1 ≤ l ≤ r ≤ m, 1 ≤ x ≤ 1000). В последней строке m чисел: сколько миллилитров в каждом стакане.',o:'Номера возможных официантов по возрастанию.',e:'5 4\n1 3 2\n2 4 3\n1 3 2\n3 4 1\n3 3 1\n2 5 7 4',L:NM,g:(r,l)=>{const[n,m,o]=ops(r,l),z=ri(r,0,n-1);if(r()<.6){const j=ri(r,0,n-1);o[j]=[...o[z]]}const f=fill(m,o.filter((_,i)=>i!=z));return n+' '+m+'\n'+o.map(x=>x.join(' ')).join('\n')+'\n'+f.slice(1,m+1).join(' ')},s:s=>{const{m,o,a}=rd(s),f=fill(m,o);let l=0,r=0;for(let i=1;i<=m;i++)if(f[i]!=a[i-1]){l=l||i;r=i}const x=f[l]-a[l-1];return o.flatMap((w,i)=>w[0]==l&&w[1]==r&&w[2]==x?[i+1]:[]).join(' ')},
+h:['Посчитайте, сколько было бы в каждом стакане, если бы никто не проспал. Способ тот же, что в задаче C2.','Вычтите то, что есть на самом деле. Останется ровно то, что не налил проспавший.','Первый и последний стакан с нехваткой дают l и r, а размер нехватки даёт x. Подходят все официанты с такими же l, r и x.'],
+c:cm(`    int n, m;
+    cin >> n >> m;
+    vector<long long> l(n), r(n), x(n), d(m + 2, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> l[i] >> r[i] >> x[i];
+        d[l[i]] += x[i];
+        d[r[i] + 1] -= x[i];
+    }
+    long long L = 0, R = 0, X = 0;
+    for (int i = 1; i <= m; i++) {
+        d[i] += d[i - 1];            // сколько должно быть
+        long long a;
+        cin >> a;                    // сколько есть
+        if (d[i] != a) {
+            if (L == 0) L = i;
+            R = i;
+            X = d[i] - a;
+        }
+    }
+    for (int i = 0; i < n; i++)
+        if (l[i] == L && r[i] == R && x[i] == X)
+            cout << i + 1 << " ";`),
+p:`import sys
+v = list(map(int, sys.stdin.buffer.read().split()))
+n, m = v[0], v[1]
+w = []
+d = [0] * (m + 2)
+pos = 2
+for _ in range(n):
+    l, r, x = v[pos], v[pos + 1], v[pos + 2]
+    pos += 3
+    w.append((l, r, x))
+    d[l] += x
+    d[r + 1] -= x
+L = R = X = 0
+for i in range(1, m + 1):
+    d[i] += d[i - 1]            # сколько должно быть
+    a = v[pos + i - 1]          # сколько есть
+    if d[i] != a:
+        if L == 0:
+            L = i
+        R = i
+        X = d[i] - a
+for i in range(n):
+    if w[i] == (L, R, X):
+        print(i + 1, end=" ")`},
+{id:'C3',t:2,n:'Незаменимый официант',x:'Есть m пустых стаканов и n официантов. Официант номер i наливает по x мл в каждый стакан от l до r. Если он не придёт, некоторые стаканы, которые наполнял только он, останутся пустыми. Найдите официанта, без которого таких стаканов больше всего.',i:'В первой строке n и m. В следующих n строках по три числа l, r, x (1 ≤ l ≤ r ≤ m, 1 ≤ x ≤ 1000).',o:'Два числа: количество таких стаканов и номер официанта. Если официантов несколько, выведите наименьший номер.',e:'3 6\n1 3 2\n3 4 5\n4 6 1',L:NM,g:(r,l)=>{const n=l?S3[l]:ri(r,3,6),m=l?S3[l]:8,o=[];for(let i=0;i<n;i++){const a=ri(r,1,m),b=Math.min(m,a+ri(r,0,l?3:2));o.push([a,b,ri(r,1,l?1000:5)])}return n+' '+m+'\n'+o.map(x=>x.join(' ')).join('\n')},s:s=>{const{m,o}=rd(s),f=fill(m,o.map(w=>[w[0],w[1],1])),p=[0];for(let i=1;i<=m;i++)p.push(p[i-1]+(f[i]==1));let b=-1,k=0;o.forEach((w,i)=>{const c=p[w[1]]-p[w[0]-1];if(c>b){b=c;k=i+1}});return b+' '+k},
+h:['Сколько налито, неважно. Важно, сколько официантов наливало в стакан.','Посчитайте число официантов для каждого стакана: d[l] += 1 и d[r + 1] −= 1.','Отметьте единицей стаканы, где официант ровно один. Дальше для каждого официанта нужна сумма отметок на его отрезке, как в задаче C1.'],
+c:cm(`    int n, m;
+    cin >> n >> m;
+    vector<int> l(n), r(n), d(m + 2, 0), p(m + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> l[i] >> r[i] >> x;
+        d[l[i]]++;
+        d[r[i] + 1]--;
+    }
+    for (int i = 1; i <= m; i++) {
+        d[i] += d[i - 1];                  // сколько официантов у стакана i
+        p[i] = p[i - 1] + (d[i] == 1);     // стаканы с одним официантом
+    }
+    int best = -1, num = 0;
+    for (int i = 0; i < n; i++) {
+        int c = p[r[i]] - p[l[i] - 1];
+        if (c > best) {
+            best = c;
+            num = i + 1;
+        }
+    }
+    cout << best << " " << num;`),
+p:`import sys
+v = list(map(int, sys.stdin.buffer.read().split()))
+n, m = v[0], v[1]
+d = [0] * (m + 2)
+for i in range(n):
+    d[v[2 + 3 * i]] += 1
+    d[v[3 + 3 * i] + 1] -= 1
+p = [0] * (m + 1)
+for i in range(1, m + 1):
+    d[i] += d[i - 1]            # сколько официантов у стакана i
+    p[i] = p[i - 1] + (1 if d[i] == 1 else 0)
+best, num = -1, 0
+for i in range(n):
+    c = p[v[3 + 3 * i]] - p[v[2 + 3 * i] - 1]
+    if c > best:
+        best, num = c, i + 1
+print(best, num)`}];
+const grid=(rows,cap)=>{const w=Math.min(64,Math.floor(440/rows[0].length)),H=rows.length*62;return`<svg viewBox="0 0 460 ${H+34}" role="img" aria-label="${cap}">`+rows.map((r,y)=>r.map(([t,o,u],x)=>`<rect x="${10+x*w}" y="${y*62+4}" width="${w-6}" height="36" rx="5" fill="${o?'var(--y)':'var(--soft)'}"/><text x="${7+x*w+w/2}" y="${y*62+27}" text-anchor="middle" style="fill:${o?'#101418':'var(--ink)'}">${t}</text>`+(u?`<text x="${7+x*w+w/2}" y="${y*62+57}" text-anchor="middle">${u}</text>`:'')).join('')).join('')+`<text x="10" y="${H+24}">${cap}</text></svg>`};
+const S19='Республиканская олимпиада 2019–2020, 2-й этап, 2-й тур, задача ',S25='Республиканская олимпиада 2025–2026, 2-й этап, задача ';
+P.push(
+{id:'D1',t:3,n:'Делители',src:S19+'A',x:'Дано число n. Сколько чисел от 1 до n имеют чётное количество делителей?',i:'Одно целое число n.',o:'Количество таких чисел.',e:'10',L:['n ≤ 1000','n ≤ 100 000','n ≤ 10⁹'],g:one(1000,1e5,1e9),s:s=>String(+s-Math.floor(Math.sqrt(+s))),
+idea:'Делители ходят парами: если d делит n, то n / d тоже делит n. Пара склеивается, только когда d · d = n. Поэтому нечётное количество делителей бывает лишь у точных квадратов.',f:()=>grid([[1,2,3,4,5,6,7,8,9,10].map((v,i)=>[v,[1,4,9].includes(v),[1,2,2,3,2,4,2,4,3,4][i]])],'Под числом — количество делителей. Жёлтые — квадраты'),
+h:['Выпишите делители чисел от 1 до 10 и посмотрите, у каких чисел их нечётное количество.','Нечётное количество делителей только у 1, 4, 9, 16, … Осталось посчитать квадраты до n и вычесть их.'],
+c:cm(`    long long n, sq = 0;
+    cin >> n;
+    while ((sq + 1) * (sq + 1) <= n) sq++;   // сколько квадратов до n
+    cout << n - sq;`),
+p:`n = int(input())
+sq = 0
+while (sq + 1) * (sq + 1) <= n:   # сколько квадратов до n
+    sq += 1
+print(n - sq)`},
+{id:'D2',t:3,n:'Второй максимум',src:S19+'B',x:'Дана последовательность из n чисел. Для каждого k от 2 до n найдите второй по величине элемент среди первых k. Одинаковые элементы считаются отдельно: для чисел 3 и 3 второй максимум равен 3.',i:'В первой строке n. Во второй строке n целых чисел от 1 до 10⁹.',o:'Ответы для k = 2, 3, …, n через пробел.',e:'7\n1 2 3 3 7 5 6',L:['n ≤ 100','n ≤ 5000','n ≤ 100 000'],g:(r,l)=>{const n=l?[0,5000,1e5][l]:ri(r,4,9);return n+'\n'+Array.from({length:n},()=>ri(r,1,l?1e9:12)).join(' ')},s:s=>{const v=nums(s).slice(1),o=[];let a=0,b=0;v.forEach((x,i)=>{if(x>a){b=a;a=x}else if(x>b)b=x;if(i)o.push(b)});return o.join(' ')},
+idea:'Не сортируйте заново для каждого k. Помните только два числа: наибольшее и второе. Новый элемент может изменить лишь их.',f:()=>grid([[1,2,3,3,7,5,6].map((v,i)=>[v,i==4||i==6,['','1','2','3','3','5','6'][i]])],'Под числом — ответ. Жёлтые: два наибольших в конце'),
+h:['Храните a — наибольший элемент и b — второй. Что изменится, когда придёт x?','Если x > a, то b = a, a = x. Иначе, если x > b, то b = x. Иначе ничего не меняется.'],
+c:cm(`    int n;
+    cin >> n;
+    long long a = 0, b = 0;      // максимум и второй максимум
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        if (x > a) {
+            b = a;
+            a = x;
+        } else if (x > b) {
+            b = x;
+        }
+        if (i >= 2) cout << b << " ";
+    }`),
+p:`n = int(input())
+v = list(map(int, input().split()))
+a = b = 0                # максимум и второй максимум
+res = []
+for i in range(n):
+    x = v[i]
+    if x > a:
+        b = a
+        a = x
+    elif x > b:
+        b = x
+    if i >= 1:
+        res.append(b)
+print(*res)`},
+{id:'D3',t:3,n:'Тройки',src:S19+'C',x:'Дан массив из n различных натуральных чисел. Посчитайте тройки разных индексов i, j, k, для которых a[i] · a[j] = a[k]². Тройки (i, j, k) и (j, i, k) считаются разными.',i:'В первой строке n (n ≥ 3). Во второй строке n различных чисел.',o:'Количество троек.',e:'6\n6 3 9 4 12 27',L:['n ≤ 100, a ≤ 500','n ≤ 5000, a ≤ 10 000','n ≤ 100 000, a ≤ 300 000'],g:(r,l)=>{const M=[36,10000,300000][l],n=l?[0,5000,1e5][l]:ri(r,6,12),v=Array.from({length:M},(_,i)=>i+1);for(let i=0;i<n;i++){const j=ri(r,i,M-1);[v[i],v[j]]=[v[j],v[i]]}return n+'\n'+v.slice(0,n).join(' ')},s:s=>{const v=nums(s).slice(1),M=300000,h=new Uint8Array(M+1),q=new Uint8Array(M+1);v.forEach(x=>h[x]=1);for(let i=2;i*i<=M;i++)for(let j=i*i;j<=M;j+=i*i)q[j]=1;let t=0;for(let k=1;k<=M;k++)if(!q[k])for(let y=2;k*y*y<=M;y++)if(h[k*y*y])for(let x=1;x<y;x++)if(h[k*x*x]&&h[k*x*y])t+=2;return String(t)},
+idea:'Любое число единственным образом записывается как s · x², где s не делится ни на какой квадрат больше 1. Произведение двух чисел — точный квадрат только тогда, когда s у них одинаковое. Тогда корень из произведения равен s · x · y.',f:()=>grid([[[3,1,'3·1²'],[12,1,'3·2²'],[27,1,'3·3²'],[6,0,'3·1·2'],[9,0,'3·1·3'],[4,0,'1·2²']]],'3 · 12 = 6² и 3 · 27 = 9²: у 3, 12 и 27 общее s = 3'),
+h:['Для малых n переберите i и j и проверьте, есть ли в массиве корень из произведения.','Запишите числа как s · x². Пары надо искать только среди чисел с одинаковым s.','Переберите s без квадратных делителей и x < y, пока s · y² ≤ 300 000. Проверьте, что в массиве есть s·x², s·y² и s·x·y. Каждая находка даёт 2 тройки. Всего выходит около миллиона проверок.'],
+c:cm(`    const int M = 300000;
+    int n;
+    cin >> n;
+    vector<char> has(M + 1, 0), bad(M + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        has[x] = 1;
+    }
+    for (int i = 2; i * i <= M; i++)          // числа, которые делятся на квадрат
+        for (int j = i * i; j <= M; j += i * i)
+            bad[j] = 1;
+    long long ans = 0;
+    for (int s = 1; s <= M; s++) {
+        if (bad[s]) continue;
+        for (long long y = 2; s * y * y <= M; y++) {
+            if (!has[s * y * y]) continue;
+            for (long long x = 1; x < y; x++)
+                if (has[s * x * x] && has[s * x * y])
+                    ans += 2;                 // (i, j, k) и (j, i, k)
+        }
+    }
+    cout << ans;`),
+p:`import sys
+v = list(map(int, sys.stdin.buffer.read().split()))[1:]
+M = max(v)
+has = bytearray(M + 1)
+bad = bytearray(M + 1)
+for x in v:
+    has[x] = 1
+i = 2
+while i * i <= M:                 # числа, которые делятся на квадрат
+    for j in range(i * i, M + 1, i * i):
+        bad[j] = 1
+    i += 1
+ans = 0
+for s in range(1, M // 4 + 1):
+    if bad[s]:
+        continue
+    xs = []                       # такие x, что s * x * x есть в массиве
+    y = 1
+    while s * y * y <= M:
+        if has[s * y * y]:
+            sy = s * y
+            for x in xs:
+                if has[sy * x]:
+                    ans += 2      # (i, j, k) и (j, i, k)
+            xs.append(y)
+        y += 1
+print(ans)`},
+{id:'E1',t:4,n:'Животные в ауле',src:S25+'A',x:'В ауле есть коровы (4 ноги и 2 рога) и лошади (4 ноги, рогов нет). Известно общее количество ног L и рогов H. Найдите, сколько коров и сколько лошадей. Ответ всегда существует.',i:'В первой строке L, во второй H.',o:'Количество коров и количество лошадей.',e:'20\n6',L:['L ≤ 40','L ≤ 400','L ≤ 1000, H ≤ 500'],g:(r,l)=>{const t=ri(r,0,[10,100,250][l]);return 4*t+'\n'+2*ri(r,0,t)},s:s=>{const[l,h]=nums(s);return h/2+' '+(l/4-h/2)},
+idea:'Рога есть только у коров, поэтому рога сразу дают число коров. Ног у всех по четыре, поэтому ноги дают общее число животных.',f:()=>grid([[['корова',1,'2 рога'],['корова',1,'2 рога'],['корова',1,'2 рога'],['лошадь',0,'0'],['лошадь',0,'0']]],'20 ног — это 5 животных, 6 рогов — это 3 коровы'),
+h:['Коров H / 2.','Всего животных L / 4. Лошади — это все, кроме коров.'],
+c:cm(`    int l, h;
+    cin >> l >> h;
+    int cows = h / 2;
+    cout << cows << " " << l / 4 - cows;`),
+p:`l = int(input())
+h = int(input())
+cows = h // 2
+print(cows, l // 4 - cows)`},
+{id:'E2',t:4,n:'Площадь таблицы',src:S25+'B',x:'Прямоугольник разбит на n × n ячеек. Высоты строк и ширины столбцов — целые положительные числа. Известны площади ячеек первой строки и первого столбца. Найдите площади всех ячеек. Все ответы целые.',i:'В первой строке n. Во второй n площадей первой строки, в третьей n площадей первого столбца.',o:'n строк по n чисел: площади ячеек.',e:'3\n2 4 2\n2 6 4',L:['n ≤ 3','n ≤ 10, площади ≤ 10⁶','n ≤ 200, площади ≤ 10⁹'],g:(r,l)=>{const n=[ri(r,2,3),10,200][l],m=[5,1000,31622][l],h=Array.from({length:n},()=>ri(r,1,m)),w=Array.from({length:n},()=>ri(r,1,m));return n+'\n'+w.map(x=>x*h[0]).join(' ')+'\n'+h.map(x=>x*w[0]).join(' ')},s:s=>{const[,a,b]=s.split('\n').map(l=>l.split(' ').map(BigInt));return b.map(y=>a.map(x=>y*x/a[0]).join(' ')).join('\n')},
+idea:'Две строки отличаются только высотой, поэтому вся строка i в одно и то же число раз больше первой. Отсюда A[i][j] = A[i][1] · A[1][j] / A[1][1].',f:()=>grid([[[2,1],[4,1],[2,1]],[[6,1],[12,0],[6,0]],[[4,1],[8,0],[4,0]]],'Жёлтые даны. Центр: 6 · 4 / 2 = 12'),
+h:['Во сколько раз строка i выше первой? Это видно по первому столбцу: A[i][1] / A[1][1].','Отношение может быть дробным. Поэтому сначала умножайте, потом делите: A[i][1] · A[1][j] / A[1][1].','Произведение доходит до 10¹⁸. В int оно не помещается, в long long помещается.'],
+c:cm(`    int n;
+    cin >> n;
+    vector<long long> a(n), b(n);
+    for (auto &x : a) cin >> x;      // первая строка
+    for (auto &x : b) cin >> x;      // первый столбец
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            cout << b[i] * a[j] / a[0] << " ";
+        cout << "\\n";
+    }`),
+p:`n = int(input())
+a = list(map(int, input().split()))   # первая строка
+b = list(map(int, input().split()))   # первый столбец
+for i in range(n):
+    print(*[b[i] * a[j] // a[0] for j in range(n)])`},
+{id:'E3',t:4,n:'Учебные группы',src:S25+'C',tl:2,x:'У N учеников известны рейтинги. Разбейте всех на группы, в каждой от A до B человек. Трудность группы — разность наибольшего и наименьшего рейтинга в ней. Сделайте наибольшую трудность среди групп как можно меньше. Хотя бы одно разбиение существует.',i:'В первой строке N, A, B (2 ≤ A ≤ B ≤ N). Во второй N рейтингов от 1 до 10⁹.',o:'Наименьшее возможное значение наибольшей трудности.',e:'6 3 3\n1 5 8 8 7 2',L:['N ≤ 8','N ≤ 2000','N ≤ 200 000'],g:(r,l)=>{const n=[ri(r,4,8),2000,200000][l],g=ri(r,1,l?Math.floor(n/ri(r,2,40)):n>>1),A=ri(r,2,Math.floor(n/g)),B=Math.min(n,Math.ceil(n/g)+ri(r,0,2));return[n,A,Math.max(A,B)].join(' ')+'\n'+Array.from({length:n},()=>ri(r,1,l?1e9:20)).join(' ')},s:s=>{const v=nums(s),[n,A,B]=v,r=v.slice(3).sort((a,b)=>a-b);const ok=D=>{const z=new Int32Array(n+1);for(let i=A;i<=n;i++){const k=z[i-A];z[i]=k>=i-B&&r[i-1]-r[k]<=D?i:z[i-1]}return z[n]==n};let a=0,b=r[n-1]-r[0];while(a<b){const m=Math.floor((a+b)/2);ok(m)?b=m:a=m+1}return String(a)},
+idea:'После сортировки группы можно брать подряд идущими кусками. Трудность куска — последний минус первый. Дальше угадываем ответ D двоичным поиском и проверяем, можно ли разрезать массив на куски с трудностью не больше D.',f:()=>grid([[[1,1],[2,1],[5,1],[7,0],[8,0],[8,0]]],'Группы 1, 2, 5 и 7, 8, 8: трудности 4 и 1, ответ 4'),
+h:['Отсортируйте рейтинги. Если две группы перемешаны, их можно переставить так, чтобы каждая была подряд, и хуже не станет.','Если разбиение возможно при трудности D, оно возможно и при большей. Значит, D ищется двоичным поиском.','Проверка D: пусть первые i учеников можно разбить, если есть такое разбиваемое начало длины k, что i − B ≤ k ≤ i − A и r[i] − r[k + 1] ≤ D.','Выгоднее всего самое большое k: и группа меньше, и разность меньше. Храните last[i] — наибольшее разбиваемое начало длины не больше i. Тогда проверка занимает один проход.'],
+c:cm(`    int n, A, B;
+    cin >> n >> A >> B;
+    vector<int> r(n);
+    for (auto &x : r) cin >> x;
+    sort(r.begin(), r.end());
+    int lo = 0, hi = r[n - 1] - r[0];
+    while (lo < hi) {
+        int D = lo + (hi - lo) / 2;
+        // last[i] - наибольшее k <= i, для которого первые k уже разбиты
+        vector<int> last(n + 1, 0);
+        for (int i = A; i <= n; i++) {
+            int k = last[i - A];
+            if (k >= i - B && r[i - 1] - r[k] <= D)
+                last[i] = i;             // последняя группа: k+1..i
+            else
+                last[i] = last[i - 1];
+        }
+        if (last[n] == n) hi = D;
+        else lo = D + 1;
+    }
+    cout << lo;`),
+p:`n, A, B = map(int, input().split())
+r = sorted(map(int, input().split()))
+
+def ok(D):
+    # last[i] - наибольшее k <= i, для которого первые k уже разбиты
+    last = [0] * (n + 1)
+    cur = 0
+    for i in range(A, n + 1):
+        k = last[i - A]
+        if k >= i - B and r[i - 1] - r[k] <= D:
+            cur = i               # последняя группа: k+1..i
+        last[i] = cur
+    return cur == n
+
+lo, hi = 0, r[-1] - r[0]
+while lo < hi:
+    D = (lo + hi) // 2
+    if ok(D):
+        hi = D
+    else:
+        lo = D + 1
+print(lo)`});
+const S21='Республиканская олимпиада 2021–2022, 2-й этап, 9 класс, задача ';
+P.push(
+{id:'F1',t:5,n:'Синий и Жёлтый',src:S21+'A',x:'Жёлтый прямоугольник имеет высоту a и ширину b, синий — высоту c и ширину d. Оба нарисованы из одного угла. Там, где они перекрываются, цвет зелёный. Найдите площадь зелёного участка.',i:'Четыре числа a, b, c, d, каждое в своей строке.',o:'Площадь зелёного участка.',e:'5\n10\n8\n7',L:['числа ≤ 10','числа ≤ 100','числа ≤ 1000'],g:(r,l)=>{const m=[10,100,1000][l];return[0,0,0,0].map(()=>ri(r,1,m)).join('\n')},s:s=>{const[a,b,c,d]=nums(s);return String(Math.min(a,c)*Math.min(b,d))},
+idea:'Общая часть двух прямоугольников из одного угла — тоже прямоугольник. Его высота равна меньшей из двух высот, а ширина — меньшей из двух ширин.',f:()=>`<svg viewBox="0 0 460 215" role="img" aria-label="Прямоугольники 5 на 10 и 8 на 7, общая часть 5 на 7"><rect x="10" y="6" width="220" height="110" fill="#ffd84a"/><rect x="10" y="6" width="154" height="176" fill="#4f8fe8"/><rect x="10" y="6" width="154" height="110" fill="#3fa65a"/><text x="87" y="66" text-anchor="middle" style="fill:#101418">5 × 7 = 35</text><text x="87" y="155" text-anchor="middle" style="fill:#101418">синий 8 × 7</text><text x="240" y="66">жёлтый 5 × 10</text><text x="10" y="206">Высота min(5, 8) = 5, ширина min(10, 7) = 7</text></svg>`,
+h:['Нарисуйте оба прямоугольника на клетчатой бумаге из одного угла. Какая у общей части высота?','Высота общей части min(a, c), ширина min(b, d). Не перепутайте: a сравнивается с c, а b с d.'],
+c:cm(`    int a, b, c, d;
+    cin >> a >> b >> c >> d;
+    cout << min(a, c) * min(b, d);`),
+p:`a = int(input())
+b = int(input())
+c = int(input())
+d = int(input())
+print(min(a, c) * min(b, d))`},
+{id:'F2',t:5,n:'Три числа',src:S21+'B',x:'Даны целые числа x, y, z. Найдите целые положительные a, b, c, для которых x = a · b, y = b · c, z = a · c. Ответ всегда существует.',i:'Три числа x, y, z в одной строке.',o:'Три числа a, b, c.',e:'20 52 65',L:['x, y, z ≤ 100','x, y, z ≤ 1 000 000','x, y, z ≤ 10⁹'],g:(r,l)=>{const m=[10,1000,31622][l],v=[ri(r,1,m),ri(r,1,m),ri(r,1,m)];if(r()<.2){v.fill(1);v[ri(r,0,2)]=ri(r,1,m*m)}const[a,b,c]=v;return[a*b,b*c,a*c].join(' ')},s:s=>{const[x,y,z]=nums(s),a=Math.round(Math.sqrt(x/y*z)),b=x/a;return[a,b,y/b].join(' ')},
+idea:'Перемножьте два равенства так, чтобы лишнее сократилось: x · z = a² · b · c, а b · c — это y. Значит, x · z / y = a².',f:()=>grid([[['20',1,'a · b'],['65',1,'a · c'],['52',0,'b · c']]],'20 · 65 / 52 = 25 = a², значит a = 5'),
+h:['Перебирать a до 10⁹ слишком долго. Попробуйте получить a² из x, y и z.','a² = x · z / y. Потом b = x / a и c = y / b.','Произведение x · z доходит до 10¹⁸, нужен long long. Корень из дробного типа округляйте до ближайшего целого.'],
+c:`#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    long long x, y, z;
+    cin >> x >> y >> z;
+    long long a = llround(sqrtl(x * z / y));   // a * a = x * z / y
+    long long b = x / a;
+    long long c = y / b;
+    cout << a << " " << b << " " << c;
+}`,
+p:`from math import isqrt
+x, y, z = map(int, input().split())
+a = isqrt(x * z // y)     # a * a = x * z / y
+b = x // a
+c = y // b
+print(a, b, c)`},
+{id:'F3',t:5,n:'Разделяй и сортируй',src:S21+'C',x:'Массив делят на подряд идущие куски, затем сортируют каждый кусок отдельно по неубыванию. После этого весь массив должен оказаться отсортированным. Какое наибольшее количество кусков возможно?',i:'В первой строке n. Во второй строке n чисел от 1 до 10⁹.',o:'Наибольшее количество кусков.',e:'7\n3 1 2 5 4 6 5',L:['n ≤ 10','n ≤ 1000','n ≤ 100 000'],g:(r,l)=>{const n=l?[0,1000,1e5][l]:ri(r,5,10),v=Array.from({length:n},()=>ri(r,1,l?1e9:12)).sort((a,b)=>a-b);for(let i=0;i<n;){const k=Math.min(n-i,ri(r,1,l?9:4));for(let j=k-1;j>0;j--){const q=ri(r,0,j);[v[i+j],v[i+q]]=[v[i+q],v[i+j]]}i+=k}return n+'\n'+v.join(' ')},s:s=>{const v=nums(s).slice(1),n=v.length,m=Array(n+1).fill(Infinity);for(let i=n-1;i>=0;i--)m[i]=Math.min(v[i],m[i+1]);let t=0,x=0;for(let i=0;i<n;i++){x=Math.max(x,v[i]);if(x<=m[i+1])t++}return String(t)},
+idea:'Между двумя соседними элементами можно поставить границу, если всё слева не больше всего справа. Для этого достаточно сравнить наибольшее слева с наименьшим справа.',f:()=>grid([[[3,1],[1,1],[2,1],[5,0],[4,0],[6,1],[5,1]]],'Куски 3 1 2, затем 5 4, затем 6 5: всего 3'),
+h:['Когда можно разрезать после элемента i? Ни одно число слева не должно быть больше числа справа.','Условие: максимум первых i чисел ≤ минимум остальных. Каждую такую границу можно ставить независимо от других.','Посчитайте заранее минимумы с конца массива. Потом идите слева направо и поддерживайте максимум. Ответ — число подходящих границ плюс один последний кусок.'],
+c:cm(`    int n;
+    cin >> n;
+    vector<int> a(n), mn(n + 1, 2000000000);
+    for (auto &x : a) cin >> x;
+    for (int i = n - 1; i >= 0; i--)
+        mn[i] = min(a[i], mn[i + 1]);     // минимум от i до конца
+    int mx = 0, cnt = 0;
+    for (int i = 0; i < n; i++) {
+        mx = max(mx, a[i]);               // максимум от начала до i
+        if (mx <= mn[i + 1]) cnt++;       // после i можно закончить кусок
+    }
+    cout << cnt;`),
+p:`n = int(input())
+a = list(map(int, input().split()))
+mn = [2 * 10 ** 9] * (n + 1)
+for i in range(n - 1, -1, -1):
+    mn[i] = min(a[i], mn[i + 1])   # минимум от i до конца
+mx = cnt = 0
+for i in range(n):
+    mx = max(mx, a[i])             # максимум от начала до i
+    if mx <= mn[i + 1]:            # после i можно закончить кусок
+        cnt += 1
+print(cnt)`});
+const G=[['2019–2020, 1-й тур','A','B','C'],['2019–2020, 2-й тур','D1','D2','D3'],['2021–2022, 9 класс','F1','F2','F3'],['2025–2026','E1','E2','E3'],['Тренировка: подсчёт','A1','A2','A3'],['Тренировка: цифры','B1','B2','B3'],['Тренировка: отрезки','C1','C2','C3']];
+const lab=id=>/[DEF]/.test(id)?'ABC'[id[1]-1]:id;
+globalThis.TASKS=P;
+if(globalThis.document){
+const $=i=>document.getElementById(i),PT=[20,30,50],K='olymp-trainer-1',H=self.claude?.hot;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mul=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/2**32};
+const seed=()=>Math.floor(Math.random()*2**31);
+let S={cur:'A',lv:0,seed:7,got:{},ans:'',tour:null,burn:false},test='',right='',raw='';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{};globalThis.__sync?.(S,{topic:'Network olympiad trainer (21)',ok:()=>{const n=document.getElementById('wnote');if(n)n.textContent='Результат отправлен учителю ✓'}})};
+globalThis.__who={get:()=>({name:S.name||'',cls:S.cls||''}),set:(n,c)=>{S.name=n;S.cls=c;save()}};
+const nm=i=>P.find(p=>p.id==i).n,cur=()=>P.find(p=>p.id==S.cur);
+const pts=(g,id)=>(g[id]||[]).reduce((a,l)=>a+PT[l],0);
+const figs=[()=>{let h='';[1,3,5,6,6,6].forEach((c,i)=>{const x=20+i*72;for(let j=0;j<c;j++)h+=`<rect x="${x}" y="${150-j*24}" width="60" height="20" rx="3" fill="${j==i?'var(--y)':'var(--mute)'}"/>`;h+=`<text x="${x+30}" y="192" text-anchor="middle">a = ${i+1}</text><text x="${x+30}" y="${142-(c-1)*24}" text-anchor="middle">${c}</text>`});return`<svg viewBox="0 0 460 225" role="img" aria-label="Число вариантов для a от 1 до 6: 1, 3, 5, 6, 6, 6">${h}<text x="20" y="218">Жёлтый квадрат: b = a, равносторонний</text></svg>`},
+()=>{let h='';[['Первая цифра',[2,4,6,8],'4 варианта'],['Вторая цифра',[0,2,4,6,8],'5 вариантов']].forEach(([n,a,t],y)=>{const Y=20+y*78;h+=`<text x="10" y="${Y}">${n}: ${t}</text>`;for(let d=0;d<10;d++){const o=a.includes(d);h+=`<rect x="${10+d*44}" y="${Y+10}" width="38" height="38" rx="5" fill="${o?'var(--y)':'var(--soft)'}"/><text x="${29+d*44}" y="${Y+35}" text-anchor="middle" style="fill:${o?'#101418':'var(--mute)'}">${d}</text>`}});return`<svg viewBox="0 0 460 200" role="img" aria-label="4 умножить на 5 равно 20 чисел">${h}<text x="10" y="184">Всего 4 · 5 = 20 двузначных чисел</text></svg>`},
+()=>{const f=[4,7,9,4],a=[2,5,7,4];let h='';f.forEach((v,i)=>{const x=20+i*108,Y=q=>160-q*14;h+=`<rect x="${x}" y="${Y(a[i])}" width="76" height="${a[i]*14}" fill="var(--y)"/><path d="M${x} 20V160H${x+76}V20" fill="none" stroke="var(--ink)" stroke-width="3"/>${v>a[i]?`<path d="M${x} ${Y(v)}H${x+76}" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/>`:''}<text x="${x+38}" y="182" text-anchor="middle">${a[i]} из ${v}</text>`});return`<svg viewBox="0 0 460 215" role="img" aria-label="Стаканы: 2 из 4, 5 из 7, 7 из 9, 4 из 4">${h}<text x="20" y="208">Не хватает по 2 мл в стаканах 1–3: l = 1, r = 3, x = 2</text></svg>`}];
+const pick=()=>{$('pick').innerHTML=[G.slice(0,4),G.slice(4)].map(q=>'<div class="gr">'+q.map(([t,...ids])=>`<section><h2>${t}</h2><div>${ids.map(i=>P.find(p=>p.id==i)).map(p=>`<button data-id="${p.id}" aria-pressed="${p.id==S.cur}" aria-label="${lab(p.id)}. ${p.n}, ${pts(S.got,p.id)} из 100"><b>${lab(p.id)}${S.tour?.ids.includes(p.id)?'*':''}</b><span class="n">${p.n}</span><i>${pts(S.got,p.id)}</i></button>`).join('')}</div></section>`).join('')+'</div>').join('');$('sum').textContent=P.reduce((a,p)=>a+pts(S.got,p.id),0)};
+const levels=()=>{const g=S.got[S.cur]||[];$('lv').innerHTML=['Малый','Средний','Большой'].map((n,i)=>`<button data-l="${i}" aria-pressed="${i==S.lv}">${n}<br>${g.includes(i)?'зачтён':PT[i]+' б.'}</button>`).join('');$('lim').textContent='Ограничения: '+cur().L[S.lv]};
+const make=()=>{const p=cur();test=p.g(mul(S.seed),S.lv);raw=p.s(test);right=raw.trim().split(/\s+/).join(' ');$('tin').textContent=test.length>1500?test.slice(0,1500)+'\n… показано только начало, кнопка копирует весь тест':test;$('ans').value=S.ans;$('ver').textContent='';$('check').disabled=S.burn;$('copy').textContent='Скопировать тест';levels();save()};
+const next=()=>{S.seed=seed();S.ans='';S.burn=false;make()};
+const show=()=>{const p=cur();$('ttl').textContent=lab(p.id)+'. '+p.n;$('src').textContent=p.src?p.src+'. Условие в сокращении.':p.orig?'Республиканская олимпиада 2019–2020, 2-й этап, 1-й тур. Условие в сокращении.':'Тренировочная задача';
+$('txt').textContent=p.x;$('inp').textContent=p.i;$('out').textContent=p.o;$('ei').textContent=p.e;$('eo').textContent=p.s(p.e);
+$('idea').textContent=p.idea||T[p.t].idea;$('fig').innerHTML=(p.f||figs[p.t])();
+$('hints').innerHTML=p.h.map((h,i)=>`<details><summary>Подсказка ${i+1}</summary><p>${h}</p></details>`).join('')+`<details><summary>Решение на C++</summary><pre>${esc(p.c)}</pre></details><details><summary>Решение на Python</summary><pre>${esc(p.p)}</pre></details>`;
+$('help').hidden=!!S.tour;$('nohelp').hidden=!S.tour;pick()};
+const stop=()=>{const t=S.tour;S.tour=null;$('which').disabled=false;$('tmsg').textContent='Тур завершён. '+t.ids.map(i=>`${nm(i)}: ${pts(t.got,i)}`).join(', ')+`. Итого ${t.ids.reduce((a,i)=>a+pts(t.got,i),0)} из 300 баллов.`;$('tour').textContent='Начать пробный тур';save();show()};
+const tick=()=>{if(!S.tour)return;const s=Math.ceil((S.tour.end-Date.now())/1000);if(s<=0)return stop();$('which').disabled=true;$('tour').textContent='Завершить тур';$('tmsg').textContent=`Идёт тур: ${S.tour.ids.map(nm).join(', ')}. Осталось ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Набрано ${S.tour.ids.reduce((a,i)=>a+pts(S.tour.got,i),0)} из 300.`};
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;S.lv=0;show();next();$('pick').querySelector(`[data-id="${S.cur}"]`).focus()});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;next();$('lv').children[S.lv].focus()});
+$('fresh').addEventListener('click',next);
+$('ans').addEventListener('input',e=>{S.ans=e.target.value;save()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(test);$('copy').textContent='Скопировано'}catch{$('tin').textContent=test;getSelection().selectAllChildren($('tin'));$('copy').textContent='Выделено, нажмите Ctrl+C'}});
+$('check').addEventListener('click',()=>{const a=S.ans.trim().split(/\s+/).join(' '),v=$('ver');if(!a){v.className='bad';v.textContent='Сначала вставьте вывод программы.';return}
+if(a==right){const add=g=>{const x=g[S.cur]||=[];if(!x.includes(S.lv))x.push(S.lv)};add(S.got);if(S.tour?.ids.includes(S.cur))add(S.tour.got);v.className='ok';v.textContent='Верно. '+(S.lv<2?'Переходите к следующему размеру теста.':'Если программа уложилась в '+(cur().tl||1)+' с, решение готово.');pick();levels();tick()}
+else{S.burn=true;$('check').disabled=true;v.className='bad';let w='';if(/^-?\d+$/.test(right)&&a!=right&&BigInt(right)>2147483647n&&a==String(BigInt.asIntN(32,BigInt(right))))w='Похоже на переполнение int: используйте long long. ';v.textContent='Неверно. '+w+(S.lv==0?`Правильный ответ:${raw.includes('\n')?'\n'+raw+'\n':' '+raw+'. '}`:'Проверьте программу на малом тесте. ')+'Для новой попытки возьмите другой тест.'}save()});
+$('tour').addEventListener('click',()=>{if(S.tour)return stop();const w=$('which').value,rnd=a=>a[Math.floor(Math.random()*a.length)],ids=w==='r'?G.slice(4).map(g=>rnd(g.slice(1))):G[w].slice(1);S.tour={ids,end:Date.now()+90*6e4,got:{}};S.cur=ids[0];S.lv=0;show();next();tick()});
+const start=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}if(d&&d.cur)Object.assign(S,d);if(!cur())S.cur='A';show();make();tick();setInterval(tick,1000)};
+H?.snapshot?.(()=>S);H?.ready?H.ready(start):start(H?.data);
+}
+}
+</script><script>
+{const W=globalThis.__who;if(W){const $=i=>document.getElementById(i),cur=W.get();$('wname').value=cur.name;$('wcls').value=cur.cls;if(cur.name&&cur.cls)$('wnote').textContent='Баллы сохраняются у учителя.';
+$('wgo').addEventListener('click',()=>{const n=$('wname').value.trim().replace(/\s+/g,' '),c=$('wcls').value.trim();if(n.split(' ').length<2||!c){$('wnote').textContent='Напишите фамилию и имя полностью и класс.';return}W.set(n,c);$('wnote').textContent='Сохранено. Баллы будут отправляться учителю.'})}}
+</script>
+</body></html>
