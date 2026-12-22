@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажёр: дерево Фенвика</title>
+<meta name="claude:search" content="A competitive-programming practice page on the Fenwick tree (binary indexed tree) with nine real contest problems from CSES and SPOJ, grouped into three difficulty levels, the last combining Fenwick with DFS, offline query sorting and dynamic programming. Learners read the statement, open hints one by one, write a solution in Python or C++ in the built-in editor and check it on sample, small, medium and large tests right on the page. Similar to an online judge or a coding-practice site like Codeforces.">
+<script src="../config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#271d18);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#625752,#bcaea6);--line:light-dark(#e6c0b4,#4a3a33);--teal:light-dark(#0d7680,#4fb8c2);--claret:light-dark(#990f3d,#ff7aa5);--ok:light-dark(#0b7a3b,#5fd690);--code:light-dark(#14213d,#0e0b09);--codeink:#f3efe6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+a{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1320px;margin:0 auto;padding:26px 20px 10px;display:flex;flex-wrap:wrap;gap:14px 30px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.prog{display:flex;gap:18px;align-items:end}.prog b{font-size:44px;line-height:1;font-weight:800;color:var(--teal)}.prog span{font-size:13px;color:var(--mute)}
+</style>
+<header>
+  <div><h1>Тренажёр: дерево Фенвика</h1><p>Девять задач с реальных соревнований, от базы до комбинаций. Пишите решение на Python или C++ и проверяйте прямо здесь.</p></div>
+  <div class="prog"><div><b id="solved">0</b><span>из 9 решено</span></div></div>
+</header>
+<style>
+.who{max-width:1320px;margin:0 auto;padding:0 20px 10px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.who label{display:flex;gap:8px;align-items:center;font-weight:600}
+.who input{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:240px}
+.who #wcls{width:90px}.who .note{font-size:14px;color:var(--mute)}
+</style>
+<div class="who" id="whoBar">
+  <label>Ученик <input id="wname" autocomplete="off" placeholder="Имя и фамилия"></label>
+  <label>Класс <input id="wcls" autocomplete="off" placeholder="9A"></label>
+  <button class="pri" id="wgo">Начать</button>
+  <span class="note" id="wnote"></span>
+</div>
+<style>
+.levels{max-width:1320px;margin:0 auto;padding:6px 20px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lv h2{font-size:15px;margin:0 0 8px;font-weight:800}.lv h2 em{font-style:normal;color:var(--mute);font-weight:400}
+.lv .ts{display:flex;flex-wrap:wrap;gap:6px}
+.tb{min-height:40px;padding:0 10px;border-width:1.5px;border-color:var(--line);font-size:14px;text-align:left;display:flex;gap:8px;align-items:center}
+.tb i{font-style:normal;font-weight:800}.tb.cur{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tb.ok{border-color:var(--ok)}.tb.ok i::after{content:" ✓";color:var(--ok)}.tb.cur.ok i::after{color:inherit}
+</style>
+<nav class="levels" id="levels" aria-label="Задачи"></nav>
+<style>
+main{max-width:1320px;margin:0 auto;padding:0 20px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.st h2{font-size:28px;line-height:1.1;margin:6px 0 4px;font-weight:800}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.combo{display:inline-block;background:var(--claret);color:#fff;border-radius:20px;padding:2px 12px;font-size:13px;font-weight:600}
+.st h3{font-size:16px;margin:16px 0 4px}.st p,.st ul{margin:6px 0}.st code{background:light-dark(#f6dcd3,#3a2c25);padding:1px 5px;border-radius:4px;font-size:14px}
+.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sample pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:10px 12px;margin:4px 0 0;font-size:14px;line-height:1.5;max-height:240px}
+.hints{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.hint{background:light-dark(#e3f1f2,#13292b);border-left:4px solid var(--teal);border-radius:6px;padding:10px 12px;margin:8px 0}
+.hint b{color:var(--teal)}
+.solbox pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.5;max-height:520px}
+</style>
+<main>
+  <section class="card st" id="st" aria-live="polite"></section>
+  <style>
+  @media(min-width:1051px){.ed{position:sticky;top:12px}}
+  .ed .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .lang button{min-height:40px;border-width:1.5px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .ed textarea{width:100%;min-height:420px;background:var(--code);color:var(--codeink);border:0;border-radius:10px;padding:14px;font-size:14.5px;line-height:1.55;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+  .ed .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .env{font-size:13px;color:var(--mute);margin:8px 0 0}
+  details.custom{margin-top:12px}details.custom summary{cursor:pointer;font-weight:600;min-height:32px}
+  details.custom textarea{min-height:110px}
+  .res{margin-top:14px}
+  .res table{width:100%;border-collapse:collapse;font-size:14px}.res td,.res th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .v{font-weight:800}.v.OK{color:var(--ok)}.v.bad{color:var(--claret)}
+  .msg{padding:10px 12px;border-radius:8px;margin:10px 0;border-left:5px solid var(--teal);background:light-dark(#e3f1f2,#13292b)}
+  .msg.ok{border-color:var(--ok);background:light-dark(#dcf3e5,#12301f)}.msg.bad{border-color:var(--claret);background:light-dark(#fde4ea,#3b1622)}
+  .diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:600px){.diff{grid-template-columns:minmax(0,1fr)}}
+  .diff pre,.out pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:8px 10px;font-size:13px;max-height:200px;margin:4px 0 0;white-space:pre-wrap;word-break:break-all}
+  </style>
+  <section class="card ed">
+    <div class="bar">
+      <div class="lang" role="group" aria-label="Язык"><button id="lpy" aria-pressed="true">Python</button> <button id="lcpp" aria-pressed="false">C++</button></div>
+      <span style="flex:1"></span>
+      <button id="reset" title="Вернуть шаблон">Шаблон</button>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="Код решения"></textarea>
+    <div class="btns">
+      <button class="pri" id="check">Проверить на всех тестах</button>
+      <button id="runSample">Запустить на примере</button>
+    </div>
+    <p class="env" id="env"></p>
+    <details class="custom"><summary>Свой ввод</summary>
+      <textarea id="cin" spellcheck="false" aria-label="Свой ввод"></textarea>
+      <div class="btns"><button id="runCustom">Запустить</button></div>
+    </details>
+    <div class="res" id="res"></div>
+  </section>
+</main>
+
+<script>
+/* Test generators and reference solvers (JS). Shared by the page and by the build checks. */
+const RNG=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const toks=s=>s.trim().split(/\s+/);
+class BIT{constructor(n){this.n=n;this.t=new Float64Array(n+1)}add(i,x){for(;i<=this.n;i+=i&-i)this.t[i]+=x}sum(i){let s=0;for(;i>0;i-=i&-i)s+=this.t[i];return s}}
+const SZ={s:{n:8,q:8,v:10},m:{n:1000,q:1000,v:1e9},b:{n:50000,q:50000,v:1e9}};
+const GEN={
+A(r,z){const{n,q,v}=SZ[z];const L=[n+' '+q,Array.from({length:n},()=>ri(r,1,v)).join(' ')];for(let i=0;i<q;i++){if(r()<.5)L.push(`1 ${ri(r,1,n)} ${ri(r,1,v)}`);else{let a=ri(r,1,n),b=ri(r,1,n);if(a>b)[a,b]=[b,a];L.push(`2 ${a} ${b}`)}}return L.join('\n')+'\n'},
+B(r,z){const{n,q,v}=SZ[z];const L=[n+' '+q,Array.from({length:n},()=>ri(r,1,v)).join(' ')];for(let i=0;i<q;i++){if(r()<.5){let a=ri(r,1,n),b=ri(r,1,n);if(a>b)[a,b]=[b,a];L.push(`1 ${a} ${b} ${ri(r,1,v)}`)}else L.push(`2 ${ri(r,1,n)}`)}return L.join('\n')+'\n'},
+C(r,z){const T=z==='b'?2:z==='m'?3:3,n=z==='b'?50000:z==='m'?1000:ri(r,1,8),v=z==='s'?6:1e7;const L=[String(T)];for(let k=0;k<T;k++){const nn=z==='s'?ri(r,1,8):n;L.push('',String(nn));for(let i=0;i<nn;i++)L.push(String(ri(r,1,v)))}return L.join('\n')+'\n'},
+D(r,z){const n=z==='s'?ri(r,1,8):z==='m'?1000:50000;const L=[String(n),Array.from({length:n},()=>ri(r,1,1e9)).join(' ')];const p=[];for(let i=0;i<n;i++)p.push(ri(r,1,n-i));L.push(p.join(' '));return L.join('\n')+'\n'},
+E(r,z){const{n,q}=SZ[z],v=z==='s'?20:1e9;const L=[n+' '+q,Array.from({length:n},()=>ri(r,1,v)).join(' ')];for(let i=0;i<q;i++){if(r()<.5)L.push(`! ${ri(r,1,n)} ${ri(r,1,v)}`);else{let a=ri(r,1,v),b=ri(r,1,v);if(a>b)[a,b]=[b,a];L.push(`? ${a} ${b}`)}}return L.join('\n')+'\n'},
+F(r,z){const n=z==='s'?ri(r,1,6):z==='m'?50:200,q=z==='s'?8:z==='m'?500:10000;const L=[n+' '+q];for(let y=0;y<n;y++)L.push(Array.from({length:n},()=>r()<.4?'*':'.').join(''));for(let i=0;i<q;i++){if(r()<.4)L.push(`1 ${ri(r,1,n)} ${ri(r,1,n)}`);else{let y1=ri(r,1,n),y2=ri(r,1,n),x1=ri(r,1,n),x2=ri(r,1,n);if(y1>y2)[y1,y2]=[y2,y1];if(x1>x2)[x1,x2]=[x2,x1];L.push(`2 ${y1} ${x1} ${y2} ${x2}`)}}return L.join('\n')+'\n'},
+G(r,z){const{n,q,v}=SZ[z];const L=[n+' '+q,Array.from({length:n},()=>ri(r,1,v)).join(' ')];const deep=r()<.5;for(let i=2;i<=n;i++)L.push(`${deep?i-1+(r()<.1&&i>2?-1:0):ri(r,1,i-1)} ${i}`);for(let i=0;i<q;i++)L.push(r()<.5?`1 ${ri(r,1,n)} ${ri(r,1,v)}`:`2 ${ri(r,1,n)}`);return L.join('\n')+'\n'},
+H(r,z){const{n,q}=SZ[z],v=z==='s'?5:z==='m'?50:1e9;const L=[n+' '+q,Array.from({length:n},()=>ri(r,1,v)).join(' ')];for(let i=0;i<q;i++){let a=ri(r,1,n),b=ri(r,1,n);if(a>b)[a,b]=[b,a];L.push(`${a} ${b}`)}return L.join('\n')+'\n'},
+I(r,z){const n=z==='s'?ri(r,1,8):z==='m'?1000:50000,v=z==='s'?6:1e9;return n+'\n'+Array.from({length:n},()=>ri(r,1,v)).join(' ')+'\n'}
+};
+const comp=a=>{const v=[...new Set(a)].sort((x,y)=>x-y);const m=new Map(v.map((x,i)=>[x,i+1]));return[v,m]};
+const lb=(v,x)=>{let l=0,h=v.length;while(l<h){const m=l+h>>1;if(v[m]<x)l=m+1;else h=m}return l};
+const ub=(v,x)=>{let l=0,h=v.length;while(l<h){const m=l+h>>1;if(v[m]<=x)l=m+1;else h=m}return l};
+const REF={
+A(s){const t=toks(s).map(Number);let p=0;const n=t[p++],q=t[p++],a=[0],b=new BIT(n);for(let i=1;i<=n;i++){a.push(t[p++]);b.add(i,a[i])}const o=[];for(let k=0;k<q;k++){const ty=t[p++],x=t[p++],y=t[p++];if(ty===1){b.add(x,y-a[x]);a[x]=y}else o.push(b.sum(y)-b.sum(x-1))}return o.join('\n')},
+B(s){const t=toks(s).map(Number);let p=0;const n=t[p++],q=t[p++],x=[0],b=new BIT(n+1);for(let i=1;i<=n;i++)x.push(t[p++]);const o=[];for(let k=0;k<q;k++){if(t[p++]===1){const a=t[p++],c=t[p++],u=t[p++];b.add(a,u);if(c+1<=n)b.add(c+1,-u)}else{const i=t[p++];o.push(x[i]+b.sum(i))}}return o.join('\n')},
+C(s){const t=toks(s).map(Number);let p=0;const T=t[p++],o=[];for(let k=0;k<T;k++){const n=t[p++],a=t.slice(p,p+n);p+=n;const[v,m]=comp(a),b=new BIT(v.length);let inv=0;a.forEach((x,i)=>{const r=m.get(x);inv+=i-b.sum(r);b.add(r,1)});o.push(inv)}return o.join('\n')},
+D(s){const t=toks(s);const n=+t[0],x=t.slice(1,1+n),b=new BIT(n);for(let i=1;i<=n;i++)b.add(i,1);let L=1;while(L*2<=n)L*=2;const o=[];for(let i=0;i<n;i++){let k=+t[1+n+i],idx=0;for(let st=L;st;st>>=1)if(idx+st<=n&&b.t[idx+st]<k){idx+=st;k-=b.t[idx]}idx++;o.push(x[idx-1]);b.add(idx,-1)}return o.join(' ')},
+E(s){const t=toks(s);let p=0;const n=+t[p++],q=+t[p++],sal=[0];for(let i=0;i<n;i++)sal.push(+t[p++]);const qs=[],all=sal.slice(1);for(let k=0;k<q;k++){const c=t[p++],a=+t[p++],b=+t[p++];qs.push([c,a,b]);if(c==='!')all.push(b)}const[v,m]=comp(all),B=new BIT(v.length);for(let i=1;i<=n;i++)B.add(m.get(sal[i]),1);const o=[];for(const[c,a,b]of qs){if(c==='!'){B.add(m.get(sal[a]),-1);sal[a]=b;B.add(m.get(b),1)}else o.push(B.sum(ub(v,b))-B.sum(lb(v,a)))}return o.join('\n')},
+F(s){const t=toks(s);let p=0;const n=+t[p++],q=+t[p++],g=[];for(let y=0;y<n;y++)g.push(t[p++].split('').map(c=>c==='*'?1:0));const o=[];const cnt=(y1,x1,y2,x2)=>{let c=0;for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)c+=g[y-1][x-1];return c};for(let k=0;k<q;k++){if(t[p++]==='1'){const y=+t[p++],x=+t[p++];g[y-1][x-1]^=1}else{const y1=+t[p++],x1=+t[p++],y2=+t[p++],x2=+t[p++];o.push(cnt(y1,x1,y2,x2))}}return o.join('\n')},
+G(s){const t=toks(s).map(Number);let p=0;const n=t[p++],q=t[p++],val=[0];for(let i=0;i<n;i++)val.push(t[p++]);const adj=Array.from({length:n+1},()=>[]);for(let i=0;i<n-1;i++){const a=t[p++],b=t[p++];adj[a].push(b);adj[b].push(a)}const tin=new Int32Array(n+1),tout=new Int32Array(n+1);let tm=0;const st=[[1,0,0]];while(st.length){const[v,par,d]=st.pop();if(d){tout[v]=tm;continue}tin[v]=++tm;st.push([v,par,1]);for(const u of adj[v])if(u!==par)st.push([u,v,0])}const B=new BIT(n);for(let v=1;v<=n;v++)B.add(tin[v],val[v]);const o=[];for(let k=0;k<q;k++){if(t[p++]===1){const v=t[p++],x=t[p++];B.add(tin[v],x-val[v]);val[v]=x}else{const v=t[p++];o.push(B.sum(tout[v])-B.sum(tin[v]-1))}}return o.join('\n')},
+H(s){const t=toks(s).map(Number);let p=0;const n=t[p++],q=t[p++],x=[0];for(let i=0;i<n;i++)x.push(t[p++]);const qs=[];for(let i=0;i<q;i++){qs.push([t[p+1],t[p],i]);p+=2}qs.sort((a,b)=>a[0]-b[0]);const B=new BIT(n),last=new Map(),ans=new Array(q);let r=0;for(const[b,a,i]of qs){while(r<b){r++;const v=x[r];if(last.has(v))B.add(last.get(v),-1);last.set(v,r);B.add(r,1)}ans[i]=B.sum(b)-B.sum(a-1)}return ans.join('\n')},
+I(s){const t=toks(s).map(Number);const n=t[0],a=t.slice(1,1+n),M=1e9+7;const[v,m]=comp(a),T=new Float64Array(v.length+1);let tot=0;for(const x of a){const r=m.get(x);let s2=0;for(let i=r-1;i>0;i-=i&-i)s2=(s2+T[i])%M;const dp=(1+s2)%M;tot=(tot+dp)%M;for(let i=r;i<=v.length;i+=i&-i)T[i]=(T[i]+dp)%M}return String(tot)}
+};
+/* tests: samples first, then generated: 5 small, 2 medium, 1 big */
+function makeTests(P){const id=P.id,list=P.samples.map(s=>({in:s.in,out:REF[id](s.in),kind:'пример'}));let seed=1000+id.charCodeAt(0)*97;for(const[z,c]of[['s',5],['m',2],['b',1]])for(let i=0;i<c;i++){const inp=GEN[id](RNG(seed++),z);list.push({in:inp,out:null,kind:z==='s'?'малый':z==='m'?'средний':'большой',lazy:true})}return list}
+const expected=(id,t)=>t.out??(t.out=REF[id](t.in));
+if(typeof module!=='undefined')module.exports={GEN,REF,RNG,makeTests,expected};
+
+const PROBLEMS=[
+{id:'A',lvl:1,title:'Сумма на отрезке с изменениями',src:'CSES 1648 · Dynamic Range Sum Queries',url:'https://cses.fi/problemset/task/1648',
+st:`<p>Дан массив из <i>n</i> целых чисел. Нужно обработать <i>q</i> запросов двух видов:</p><ul><li><code>1 k u</code> — присвоить элементу с номером <i>k</i> значение <i>u</i>;</li><li><code>2 a b</code> — вывести сумму элементов с номерами от <i>a</i> до <i>b</i>.</li></ul>`,
+inp:`В первой строке <i>n</i> и <i>q</i>. Во второй — <i>n</i> чисел массива. Далее <i>q</i> строк с запросами.`,
+out:`Для каждого запроса второго вида выведите сумму в отдельной строке.`,
+lim:`1 ≤ n, q ≤ 5·10<sup>4</sup> в тренажёре (в оригинале до 2·10<sup>5</sup>), 1 ≤ значения ≤ 10<sup>9</sup>. Суммы не помещаются в int.`,
+samples:[{in:`8 4\n3 2 4 5 1 1 5 3\n2 1 4\n2 5 6\n1 3 1\n2 1 4\n`}],
+hints:['Положите массив в дерево Фенвика: add(i, a[i]) для всех i. Сумма на отрезке [a, b] = prefix(b) − prefix(a − 1).','Дерево умеет только «прибавить». Присвоение превратите в прибавление разницы: add(k, u − a[k]), затем a[k] = u. Для этого храните отдельный массив текущих значений.','Суммы до 5·10<sup>4</sup> · 10<sup>9</sup> — используйте long long в C++. Читайте ввод быстро: sys.stdin.buffer.read().split() в Python.']},
+{id:'B',lvl:1,title:'Прибавление на отрезке',src:'CSES 1651 · Range Update Queries',url:'https://cses.fi/problemset/task/1651',
+st:`<p>Дан массив из <i>n</i> чисел и <i>q</i> запросов:</p><ul><li><code>1 a b u</code> — прибавить <i>u</i> ко всем элементам с номерами от <i>a</i> до <i>b</i>;</li><li><code>2 k</code> — вывести текущее значение элемента <i>k</i>.</li></ul>`,
+inp:`В первой строке <i>n</i> и <i>q</i>, во второй — массив, далее запросы.`,
+out:`Для каждого запроса второго вида выведите значение элемента.`,
+lim:`1 ≤ n, q ≤ 5·10<sup>4</sup> в тренажёре, 1 ≤ значения, u ≤ 10<sup>9</sup>.`,
+samples:[{in:`8 3\n3 2 4 5 1 1 5 3\n2 4\n1 2 5 1\n2 4\n`}],
+hints:['Цикл по всему отрезку даёт O(n) на запрос — слишком медленно. Нужен приём, где изменение отрезка стоит O(log n).','Разностный массив: d[i] = a[i] − a[i−1]. Прибавление u на [a, b] меняет только d[a] (+u) и d[b+1] (−u). А a[k] = сумма d[1..k].','Храните в дереве Фенвика только изменения: add(a, u); add(b + 1, −u). Ответ на запрос: x[k] + prefix(k), где x — исходный массив.']},
+{id:'C',lvl:1,title:'Число инверсий',src:'SPOJ INVCNT · Inversion Count',url:'https://www.spoj.com/problems/INVCNT/',
+st:`<p>Инверсия в массиве — это пара индексов <i>i</i> &lt; <i>j</i>, для которой a[i] &gt; a[j]. Для каждого из <i>t</i> массивов посчитайте число инверсий.</p>`,
+inp:`В первой строке число тестов <i>t</i>. Каждый тест начинается с пустой строки, затем идёт <i>n</i>, затем <i>n</i> строк по одному числу.`,
+out:`Для каждого теста выведите число инверсий в отдельной строке.`,
+lim:`n ≤ 5·10<sup>4</sup> в тренажёре (в оригинале до 2·10<sup>5</sup>), значения ≤ 10<sup>7</sup>. Ответ может превышать int.`,
+samples:[{in:`2\n\n3\n3\n1\n2\n\n5\n2\n3\n8\n6\n1\n`}],
+hints:['Идите по массиву слева направо. Для текущего x нужно знать, сколько уже встреченных чисел больше x. Это и есть число инверсий, где x — правый элемент пары.','Дерево Фенвика по значениям: add(x, 1), когда встретили x. Тогда «уже встреченных ≤ x» = prefix(x), а больших = (сколько встретили) − prefix(x).','Значения до 10<sup>7</sup>: сожмите координаты — замените каждое число его номером в отсортированном списке различных значений. Пустые строки во вводе проще всего пропустить, читая весь ввод как список чисел.']},
+{id:'D',lvl:2,title:'Удаление из списка',src:'CSES 1749 · List Removals',url:'https://cses.fi/problemset/task/1749',
+st:`<p>Дан список из <i>n</i> чисел. Выполняются <i>n</i> операций: на каждом шаге из списка удаляется элемент, стоящий на позиции <i>p</i> (позиции считаются в текущем списке, с 1). Выведите удалённые элементы в порядке удаления.</p>`,
+inp:`В первой строке <i>n</i>, во второй — элементы списка, в третьей — <i>n</i> позиций p<sub>1</sub> … p<sub>n</sub> (p<sub>i</sub> не больше текущей длины списка).`,
+out:`Одна строка: удалённые элементы через пробел.`,
+lim:`n ≤ 5·10<sup>4</sup> в тренажёре, элементы ≤ 10<sup>9</sup>.`,
+samples:[{in:`5\n2 6 1 4 2\n3 1 3 1 1\n`}],
+hints:['Не удаляйте элементы физически. Заведите дерево Фенвика по исходным позициям: 1 — элемент ещё в списке, 0 — удалён. Тогда «p-й элемент текущего списка» — это наименьший индекс i, у которого prefix(i) = p.','Искать i бинарным поиском по prefix — это O(log² n), уже достаточно. Ещё быстрее — спуск по дереву за O(log n): перебираем степени двойки от старшей и шагаем вперёд, если t[idx + step] &lt; p.','Спуск: idx = 0; для step = 2<sup>k</sup>, …, 1: если idx + step ≤ n и t[idx + step] &lt; p, то idx += step, p −= t[idx]. Ответ — idx + 1. После вывода сделайте add(idx + 1, −1).']},
+{id:'E',lvl:2,title:'Запросы о зарплатах',src:'CSES 1144 · Salary Queries',url:'https://cses.fi/problemset/task/1144',
+st:`<p>В компании <i>n</i> сотрудников, известна зарплата каждого. Нужно обработать <i>q</i> запросов:</p><ul><li><code>! k x</code> — зарплата сотрудника <i>k</i> становится равной <i>x</i>;</li><li><code>? a b</code> — сколько сотрудников получают зарплату от <i>a</i> до <i>b</i> включительно.</li></ul>`,
+inp:`В первой строке <i>n</i> и <i>q</i>, во второй — зарплаты, далее запросы.`,
+out:`Для каждого запроса «?» выведите ответ в отдельной строке.`,
+lim:`n, q ≤ 5·10<sup>4</sup> в тренажёре, зарплаты ≤ 10<sup>9</sup>.`,
+samples:[{in:`5 3\n3 7 2 2 5\n? 2 3\n! 3 6\n? 2 3\n`}],
+hints:['Дерево Фенвика по значениям зарплат: t хранит, сколько сотрудников получают каждую сумму. Но значения до 10<sup>9</sup> — массив такого размера не создать.','Решайте offline: сначала прочитайте все запросы и соберите все зарплаты, которые когда-либо встретятся (начальные и из запросов «!»). Отсортируйте, удалите повторы — получите сжатые индексы.','Изменение: add(id(старая), −1), add(id(новая), +1). Запрос [a, b]: prefix(число значений ≤ b) − prefix(число значений &lt; a) — это bisect_right(b) и bisect_left(a).']},
+{id:'F',lvl:2,title:'Деревья в лесу (2D)',src:'CSES 1739 · Forest Queries II',url:'https://cses.fi/problemset/task/1739',
+st:`<p>Лес — квадрат <i>n × n</i>, каждая клетка пустая (<code>.</code>) или с деревом (<code>*</code>). Запросы:</p><ul><li><code>1 y x</code> — изменить клетку (y, x): если было дерево, его срубают, иначе сажают;</li><li><code>2 y1 x1 y2 x2</code> — сколько деревьев в прямоугольнике с углами (y1, x1) и (y2, x2).</li></ul>`,
+inp:`В первой строке <i>n</i> и <i>q</i>, затем <i>n</i> строк поля, затем запросы. Строки поля нумеруются сверху вниз, столбцы слева направо, с 1.`,
+out:`Для каждого запроса второго вида выведите количество деревьев.`,
+lim:`n ≤ 200, q ≤ 10<sup>4</sup> в тренажёре (в оригинале n ≤ 1000, q ≤ 2·10<sup>5</sup>).`,
+samples:[{in:`4 3\n.*..\n*.**\n**..\n****\n2 2 2 3 4\n1 3 3\n2 2 2 3 4\n`}],
+hints:['Обобщите дерево Фенвика на две координаты: t[i][j] и два вложенных цикла — по i (как обычно) и внутри по j.','add(y, x, v): for i = y; i ≤ n; i += i & −i: for j = x; j ≤ n; j += j & −j: t[i][j] += v. Префикс S(y, x) — то же самое с вычитанием. Храните поле отдельно, чтобы знать, +1 или −1.','Прямоугольник по формуле включений-исключений: S(y2, x2) − S(y1−1, x2) − S(y2, x1−1) + S(y1−1, x1−1).']},
+{id:'G',lvl:3,title:'Запросы к поддеревьям',combo:'Фенвик + обход в глубину (эйлеров обход)',src:'CSES 1137 · Subtree Queries',url:'https://cses.fi/problemset/task/1137',
+st:`<p>Дано дерево из <i>n</i> вершин с корнем в вершине 1, у каждой вершины есть значение. Запросы:</p><ul><li><code>1 s x</code> — значение вершины <i>s</i> становится равным <i>x</i>;</li><li><code>2 s</code> — вывести сумму значений всех вершин поддерева <i>s</i> (включая саму <i>s</i>).</li></ul>`,
+inp:`В первой строке <i>n</i> и <i>q</i>, во второй — значения вершин, далее <i>n − 1</i> строк с рёбрами a b, затем запросы.`,
+out:`Для каждого запроса второго вида выведите сумму.`,
+lim:`n, q ≤ 5·10<sup>4</sup> в тренажёре; дерево может быть «бамбуком» глубины n — рекурсивный DFS упадёт (в Python и в C++ в браузере).`,
+samples:[{in:`5 3\n4 2 5 2 1\n1 2\n1 3\n3 4\n3 5\n2 3\n1 5 3\n2 3\n`}],
+hints:['Эйлеров обход: при обходе в глубину запишите время входа tin[v] и время выхода tout[v] (последний присвоенный номер в поддереве). Вершины поддерева v получают номера ровно от tin[v] до tout[v].','Значит, поддерево — это отрезок. Положите значение вершины v в позицию tin[v] дерева Фенвика. Запрос 2 — сумма на отрезке [tin[s], tout[s]], запрос 1 — прибавить разницу в позиции tin[s].','Пишите обход без рекурсии (и в Python, и в C++): стек с парами (вершина, флаг «выход»). Когда снимаете вершину с флагом выхода — ставьте tout[v] = текущее время.']},
+{id:'H',lvl:3,title:'Различные значения на отрезке',combo:'Фенвик + offline-сортировка запросов',src:'CSES 1734 · Distinct Values Queries',url:'https://cses.fi/problemset/task/1734',
+st:`<p>Дан массив из <i>n</i> чисел и <i>q</i> запросов вида <code>a b</code>: сколько различных значений встречается среди элементов с номерами от <i>a</i> до <i>b</i>?</p>`,
+inp:`В первой строке <i>n</i> и <i>q</i>, во второй — массив, далее <i>q</i> строк с парами a b.`,
+out:`Ответы на запросы в порядке ввода, каждый в отдельной строке.`,
+lim:`n, q ≤ 5·10<sup>4</sup> в тренажёре, значения ≤ 10<sup>9</sup>.`,
+samples:[{in:`5 3\n3 2 3 1 2\n1 3\n2 4\n1 5\n`}],
+hints:['Отвечать онлайн трудно. Решайте offline: отсортируйте запросы по правой границе b и двигайте указатель r по массиву слева направо. Не забудьте вернуть ответы в исходном порядке.','Ключевая идея: каждое значение считаем только в его ПОСЛЕДНЕМ вхождении среди a[1..r]. Тогда на отрезке [a, r] каждое различное значение даёт ровно одну единицу.','Когда r доходит до x = a[r]: если x встречался раньше на позиции last[x], сделайте add(last[x], −1); затем add(r, +1), last[x] = r. Ответ на запрос [a, b] при r = b: prefix(b) − prefix(a − 1).']},
+{id:'I',lvl:3,title:'Число возрастающих подпоследовательностей',combo:'Фенвик + динамическое программирование',src:'CSES 1748 · Increasing Subsequence II',url:'https://cses.fi/problemset/task/1748',
+st:`<p>Дан массив из <i>n</i> чисел. Посчитайте количество его строго возрастающих подпоследовательностей (непустых; подпоследовательности различаются набором выбранных индексов). Ответ выведите по модулю 10<sup>9</sup> + 7.</p>`,
+inp:`В первой строке <i>n</i>, во второй — <i>n</i> чисел.`,
+out:`Одно число — ответ по модулю 10<sup>9</sup> + 7.`,
+lim:`n ≤ 5·10<sup>4</sup> в тренажёре (в оригинале до 2·10<sup>5</sup>), значения ≤ 10<sup>9</sup>.`,
+samples:[{in:`3\n2 1 3\n`}],
+hints:['Динамика: dp[i] — число возрастающих подпоследовательностей, которые заканчиваются в позиции i. dp[i] = 1 + сумма dp[j] по всем j &lt; i, где a[j] &lt; a[i]. Ответ — сумма всех dp. Напрямую это O(n²).','Сумму «по всем уже обработанным j с a[j] &lt; a[i]» даёт дерево Фенвика по значениям: prefix(rank(a[i]) − 1), где rank — номер после сжатия координат. Обработав i, делайте add(rank(a[i]), dp[i]).','Берите остаток по модулю 10<sup>9</sup> + 7 при каждом сложении — и в дереве, и в ответе. Равные значения не продолжают друг друга, поэтому берётся rank − 1, а не rank.']}
+];
+
+const SOL={"A": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    a = [0] * (n + 1)\n    t = [0] * (n + 1)\n\n    def add(i, x):\n        while i <= n:\n            t[i] += x\n            i += i & -i\n\n    def prefix(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n\n    for i in range(1, n + 1):\n        a[i] = int(data[1 + i])\n        add(i, a[i])\n    out = []\n    p = 2 + n\n    for _ in range(q):\n        typ, x, y = int(data[p]), int(data[p + 1]), int(data[p + 2])\n        p += 3\n        if typ == 1:\n            add(x, y - a[x])      # присвоение = прибавить разницу\n            a[x] = y\n        else:\n            out.append(prefix(y) - prefix(x - 1))\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, q;\nvector<long long> t;\nvoid add(int i, long long x) { for (; i <= n; i += i & -i) t[i] += x; }\nlong long prefix(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n >> q;\n    t.assign(n + 1, 0);\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) { cin >> a[i]; add(i, a[i]); }\n    while (q--) {\n        int typ; long long x, y; cin >> typ >> x >> y;\n        if (typ == 1) { add(x, y - a[x]); a[x] = y; }   // присвоение = прибавить разницу\n        else cout << prefix(y) - prefix(x - 1) << '\\n';\n    }\n}\n"}, "B": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    x = [0] + [int(v) for v in data[2:2 + n]]\n    t = [0] * (n + 2)\n\n    def add(i, v):\n        while i <= n:\n            t[i] += v\n            i += i & -i\n\n    def prefix(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n\n    out = []\n    p = 2 + n\n    for _ in range(q):\n        if data[p] == b\"1\":\n            a, b, u = int(data[p + 1]), int(data[p + 2]), int(data[p + 3])\n            p += 4\n            add(a, u)          # разностный массив: +u с позиции a\n            add(b + 1, -u)     # и −u после позиции b\n        else:\n            k = int(data[p + 1])\n            p += 2\n            out.append(x[k] + prefix(k))\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, q;\nvector<long long> t;\nvoid add(int i, long long v) { for (; i <= n; i += i & -i) t[i] += v; }\nlong long prefix(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n >> q;\n    t.assign(n + 2, 0);\n    vector<long long> x(n + 1);\n    for (int i = 1; i <= n; i++) cin >> x[i];\n    while (q--) {\n        int typ; cin >> typ;\n        if (typ == 1) { int a, b; long long u; cin >> a >> b >> u; add(a, u); add(b + 1, -u); }\n        else { int k; cin >> k; cout << x[k] + prefix(k) << '\\n'; }\n    }\n}\n"}, "C": {"py": "import sys\nfrom bisect import bisect_left\ndef main():\n    data = sys.stdin.buffer.read().split()\n    t = int(data[0]); p = 1\n    out = []\n    for _ in range(t):\n        n = int(data[p]); p += 1\n        a = [int(v) for v in data[p:p + n]]; p += n\n        vals = sorted(set(a))                 # сжатие координат\n        m = len(vals)\n        tree = [0] * (m + 1)\n        inv = 0\n        for seen, x in enumerate(a):\n            r = bisect_left(vals, x) + 1\n            s, i = 0, r                       # сколько уже встреченных <= x\n            while i > 0:\n                s += tree[i]; i -= i & -i\n            inv += seen - s                   # остальные больше x\n            i = r\n            while i <= m:\n                tree[i] += 1; i += i & -i\n        out.append(inv)\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    int T; cin >> T;\n    while (T--) {\n        int n; cin >> n;\n        vector<long long> a(n);\n        for (auto &x : a) cin >> x;\n        vector<long long> vals(a);                 // сжатие координат\n        sort(vals.begin(), vals.end());\n        vals.erase(unique(vals.begin(), vals.end()), vals.end());\n        int m = vals.size();\n        vector<int> t(m + 1, 0);\n        long long inv = 0;\n        for (int seen = 0; seen < n; seen++) {\n            int r = lower_bound(vals.begin(), vals.end(), a[seen]) - vals.begin() + 1;\n            long long s = 0;\n            for (int i = r; i > 0; i -= i & -i) s += t[i];   // уже встреченные <= x\n            inv += seen - s;                                // остальные больше x\n            for (int i = r; i <= m; i += i & -i) t[i]++;\n        }\n        cout << inv << '\\n';\n    }\n}\n"}, "D": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n = int(data[0])\n    x = data[1:1 + n]\n    pos = [int(v) for v in data[1 + n:1 + 2 * n]]\n    t = [0] * (n + 1)\n    for i in range(1, n + 1):              # построение за O(n): все элементы на месте\n        t[i] += 1\n        j = i + (i & -i)\n        if j <= n:\n            t[j] += t[i]\n    LOG = 1\n    while LOG * 2 <= n:\n        LOG *= 2\n    out = []\n    for p in pos:\n        # спуск: наименьший индекс, у которого prefix == p\n        idx, rem, step = 0, p, LOG\n        while step:\n            if idx + step <= n and t[idx + step] < rem:\n                idx += step\n                rem -= t[idx]\n            step >>= 1\n        idx += 1\n        out.append(x[idx - 1].decode())\n        i = idx\n        while i <= n:                      # удаляем: ставим 0\n            t[i] -= 1\n            i += i & -i\n    print(\" \".join(out))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, LOG = 1;\nvector<int> t;\nvoid add(int i, int v) { for (; i <= n; i += i & -i) t[i] += v; }\nint kth(int k) {                          // наименьший индекс с prefix == k\n    int idx = 0;\n    for (int step = LOG; step; step >>= 1)\n        if (idx + step <= n && t[idx + step] < k) { idx += step; k -= t[idx]; }\n    return idx + 1;\n}\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n;\n    vector<long long> x(n + 1);\n    for (int i = 1; i <= n; i++) cin >> x[i];\n    t.assign(n + 1, 0);\n    for (int i = 1; i <= n; i++) add(i, 1);\n    while (LOG * 2 <= n) LOG *= 2;\n    for (int i = 0; i < n; i++) {\n        int p; cin >> p;\n        int idx = kth(p);\n        cout << x[idx] << (i + 1 < n ? ' ' : '\\n');\n        add(idx, -1);\n    }\n}\n"}, "E": {"py": "import sys\nfrom bisect import bisect_left, bisect_right\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    sal = [0] + [int(v) for v in data[2:2 + n]]\n    qs = []\n    vals = sal[1:]\n    p = 2 + n\n    for _ in range(q):                       # читаем все запросы заранее (offline)\n        c, a, b = data[p], int(data[p + 1]), int(data[p + 2])\n        p += 3\n        qs.append((c, a, b))\n        if c == b\"!\":\n            vals.append(b)\n    vals = sorted(set(vals))                 # сжатие координат\n    m = len(vals)\n    t = [0] * (m + 1)\n\n    def add(i, v):\n        while i <= m:\n            t[i] += v\n            i += i & -i\n\n    def prefix(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n\n    for i in range(1, n + 1):\n        add(bisect_left(vals, sal[i]) + 1, 1)\n    out = []\n    for c, a, b in qs:\n        if c == b\"!\":\n            add(bisect_left(vals, sal[a]) + 1, -1)\n            sal[a] = b\n            add(bisect_left(vals, b) + 1, 1)\n        else:\n            out.append(prefix(bisect_right(vals, b)) - prefix(bisect_left(vals, a)))\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint m;\nvector<int> t;\nvoid add(int i, int v) { for (; i <= m; i += i & -i) t[i] += v; }\nint prefix(int i) { int s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    int n, q; cin >> n >> q;\n    vector<long long> sal(n + 1), vals;\n    for (int i = 1; i <= n; i++) { cin >> sal[i]; vals.push_back(sal[i]); }\n    vector<tuple<char, long long, long long>> qs(q);\n    for (auto &[c, a, b] : qs) { cin >> c >> a >> b; if (c == '!') vals.push_back(b); }  // offline\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());       // сжатие координат\n    m = vals.size(); t.assign(m + 1, 0);\n    auto id = [&](long long v) { return int(lower_bound(vals.begin(), vals.end(), v) - vals.begin()) + 1; };\n    for (int i = 1; i <= n; i++) add(id(sal[i]), 1);\n    for (auto &[c, a, b] : qs) {\n        if (c == '!') { add(id(sal[a]), -1); sal[a] = b; add(id(b), 1); }\n        else {\n            int hi = upper_bound(vals.begin(), vals.end(), b) - vals.begin();\n            int lo = lower_bound(vals.begin(), vals.end(), a) - vals.begin();\n            cout << prefix(hi) - prefix(lo) << '\\n';\n        }\n    }\n}\n"}, "F": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    grid = data[2:2 + n]\n    t = [[0] * (n + 1) for _ in range(n + 1)]\n    cell = [[0] * (n + 1) for _ in range(n + 1)]\n\n    def add(y, x, v):\n        i = y\n        while i <= n:\n            row = t[i]\n            j = x\n            while j <= n:\n                row[j] += v\n                j += j & -j\n            i += i & -i\n\n    def pref(y, x):\n        s = 0\n        i = y\n        while i > 0:\n            row = t[i]\n            j = x\n            while j > 0:\n                s += row[j]\n                j -= j & -j\n            i -= i & -i\n        return s\n\n    for y in range(1, n + 1):\n        line = grid[y - 1]\n        for x in range(1, n + 1):\n            if line[x - 1] == 42:            # '*'\n                cell[y][x] = 1\n                add(y, x, 1)\n    out = []\n    p = 2 + n\n    for _ in range(q):\n        if data[p] == b\"1\":\n            y, x = int(data[p + 1]), int(data[p + 2]); p += 3\n            add(y, x, -1 if cell[y][x] else 1)\n            cell[y][x] ^= 1\n        else:\n            y1, x1, y2, x2 = (int(v) for v in data[p + 1:p + 5]); p += 5\n            out.append(pref(y2, x2) - pref(y1 - 1, x2) - pref(y2, x1 - 1) + pref(y1 - 1, x1 - 1))\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, q;\nvector<vector<int>> t, cell;\nvoid add(int y, int x, int v) {\n    for (int i = y; i <= n; i += i & -i)\n        for (int j = x; j <= n; j += j & -j) t[i][j] += v;\n}\nint pref(int y, int x) {\n    int s = 0;\n    for (int i = y; i > 0; i -= i & -i)\n        for (int j = x; j > 0; j -= j & -j) s += t[i][j];\n    return s;\n}\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n >> q;\n    t.assign(n + 1, vector<int>(n + 1, 0)); cell = t;\n    for (int y = 1; y <= n; y++) {\n        string s; cin >> s;\n        for (int x = 1; x <= n; x++) if (s[x - 1] == '*') { cell[y][x] = 1; add(y, x, 1); }\n    }\n    while (q--) {\n        int typ; cin >> typ;\n        if (typ == 1) { int y, x; cin >> y >> x; add(y, x, cell[y][x] ? -1 : 1); cell[y][x] ^= 1; }\n        else {\n            int y1, x1, y2, x2; cin >> y1 >> x1 >> y2 >> x2;\n            cout << pref(y2, x2) - pref(y1 - 1, x2) - pref(y2, x1 - 1) + pref(y1 - 1, x1 - 1) << '\\n';\n        }\n    }\n}\n"}, "G": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    val = [0] + [int(v) for v in data[2:2 + n]]\n    adj = [[] for _ in range(n + 1)]\n    p = 2 + n\n    for _ in range(n - 1):\n        a, b = int(data[p]), int(data[p + 1]); p += 2\n        adj[a].append(b); adj[b].append(a)\n    # Эйлеров обход без рекурсии\n    tin = [0] * (n + 1); tout = [0] * (n + 1)\n    timer = 0\n    stack = [(1, 0, False)]\n    while stack:\n        v, par, done = stack.pop()\n        if done:\n            tout[v] = timer\n            continue\n        timer += 1\n        tin[v] = timer\n        stack.append((v, par, True))\n        for u in adj[v]:\n            if u != par:\n                stack.append((u, v, False))\n    t = [0] * (n + 1)\n\n    def add(i, x):\n        while i <= n:\n            t[i] += x\n            i += i & -i\n\n    def prefix(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n\n    for v in range(1, n + 1):\n        add(tin[v], val[v])\n    out = []\n    for _ in range(q):\n        if data[p] == b\"1\":\n            s, x = int(data[p + 1]), int(data[p + 2]); p += 3\n            add(tin[s], x - val[s]); val[s] = x\n        else:\n            s = int(data[p + 1]); p += 2\n            out.append(prefix(tout[s]) - prefix(tin[s] - 1))   # поддерево = отрезок\n    print(\"\\n\".join(map(str, out)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, q, timer_ = 0;\nvector<vector<int>> adj;\nvector<int> tin, tout;\nvector<long long> t;\nvoid add(int i, long long x) { for (; i <= n; i += i & -i) t[i] += x; }\nlong long prefix(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\nvoid dfs(int root) {                           // Эйлеров обход без рекурсии\n    vector<pair<int,int>> st = {{root, 0}};    // {вершина, родитель}; родитель -1 = «выход»\n    vector<int> par(n + 1, 0);\n    while (!st.empty()) {\n        auto [v, p] = st.back(); st.pop_back();\n        if (p == -1) { tout[v] = timer_; continue; }\n        tin[v] = ++timer_; par[v] = p;\n        st.push_back({v, -1});\n        for (int u : adj[v]) if (u != p) st.push_back({u, v});\n    }\n}\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n >> q;\n    vector<long long> val(n + 1);\n    for (int i = 1; i <= n; i++) cin >> val[i];\n    adj.assign(n + 1, {}); tin.assign(n + 1, 0); tout.assign(n + 1, 0); t.assign(n + 1, 0);\n    for (int i = 0; i < n - 1; i++) { int a, b; cin >> a >> b; adj[a].push_back(b); adj[b].push_back(a); }\n    dfs(1);\n    for (int v = 1; v <= n; v++) add(tin[v], val[v]);\n    while (q--) {\n        int typ; cin >> typ;\n        if (typ == 1) { int s; long long x; cin >> s >> x; add(tin[s], x - val[s]); val[s] = x; }\n        else { int s; cin >> s; cout << prefix(tout[s]) - prefix(tin[s] - 1) << '\\n'; }  // поддерево = отрезок\n    }\n}\n"}, "H": {"py": "import sys\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q = int(data[0]), int(data[1])\n    x = [0] + data[2:2 + n]\n    qs = []\n    p = 2 + n\n    for i in range(q):\n        a, b = int(data[p]), int(data[p + 1]); p += 2\n        qs.append((b, a, i))\n    qs.sort()                                 # offline: по правой границе\n    t = [0] * (n + 1)\n\n    def add(i, v):\n        while i <= n:\n            t[i] += v\n            i += i & -i\n\n    def prefix(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n\n    last = {}\n    ans = [0] * q\n    r = 0\n    for b, a, idx in qs:\n        while r < b:\n            r += 1\n            v = x[r]\n            if v in last:\n                add(last[v], -1)              # старое вхождение больше не последнее\n            last[v] = r\n            add(r, 1)\n        ans[idx] = prefix(b) - prefix(a - 1)\n    print(\"\\n\".join(map(str, ans)))\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint n, q;\nvector<int> t;\nvoid add(int i, int v) { for (; i <= n; i += i & -i) t[i] += v; }\nint prefix(int i) { int s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    cin >> n >> q;\n    vector<long long> x(n + 1);\n    for (int i = 1; i <= n; i++) cin >> x[i];\n    vector<array<int, 3>> qs(q);                    // {b, a, номер}\n    for (int i = 0; i < q; i++) { cin >> qs[i][1] >> qs[i][0]; qs[i][2] = i; }\n    sort(qs.begin(), qs.end());                      // offline: по правой границе\n    t.assign(n + 1, 0);\n    map<long long, int> last;\n    vector<int> ans(q);\n    int r = 0;\n    for (auto [b, a, idx] : qs) {\n        while (r < b) {\n            r++;\n            auto it = last.find(x[r]);\n            if (it != last.end()) add(it->second, -1);   // старое вхождение больше не последнее\n            last[x[r]] = r;\n            add(r, 1);\n        }\n        ans[idx] = prefix(b) - prefix(a - 1);\n    }\n    for (int v : ans) cout << v << '\\n';\n}\n"}, "I": {"py": "import sys\nfrom bisect import bisect_left\nMOD = 10**9 + 7\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n = int(data[0])\n    a = [int(v) for v in data[1:1 + n]]\n    vals = sorted(set(a))                     # сжатие координат\n    m = len(vals)\n    t = [0] * (m + 1)\n    total = 0\n    for x in a:\n        r = bisect_left(vals, x) + 1\n        s, i = 0, r - 1                       # сумма dp по значениям < x\n        while i > 0:\n            s += t[i]; i -= i & -i\n        dp = (1 + s) % MOD                    # само x или продолжение меньших\n        total = (total + dp) % MOD\n        i = r\n        while i <= m:\n            t[i] = (t[i] + dp) % MOD; i += i & -i\n    print(total)\nmain()\n", "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nconst long long MOD = 1000000007LL;\nint m;\nvector<long long> t;\nvoid add(int i, long long v) { for (; i <= m; i += i & -i) t[i] = (t[i] + v) % MOD; }\nlong long prefix(int i) { long long s = 0; for (; i > 0; i -= i & -i) s = (s + t[i]) % MOD; return s; }\nint main() {\n    ios::sync_with_stdio(false); cin.tie(nullptr);\n    int n; cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    vector<long long> vals(a);\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());   // сжатие координат\n    m = vals.size(); t.assign(m + 1, 0);\n    long long total = 0;\n    for (long long x : a) {\n        int r = lower_bound(vals.begin(), vals.end(), x) - vals.begin() + 1;\n        long long dp = (1 + prefix(r - 1)) % MOD;    // само x или продолжение меньших\n        total = (total + dp) % MOD;\n        add(r, dp);\n    }\n    cout << total << '\\n';\n}\n"}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* Ссылка на веб-приложение Google Apps Script: результаты уходят в таблицу учителя */
+const RESULTS_URL=(window.CONFIG&&window.CONFIG.SHEET_URL)||'';
+const TOPIC='Fenwick tree trainer (9)';
+const TPL={py:'import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    # ваше решение\n\nmain()\n',
+cpp:'#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // ваше решение\n}\n'};
+const LV={1:['Уровень 1','база'],2:['Уровень 2','средний'],3:['Уровень 3','комбинации']};
+let S={cur:'A',lang:'py',code:{},hints:{},sol:{},ok:{},best:{},last:{},name:'',cls:'',t0:0,att:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('fenwick-trainer')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fenwick-trainer',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+const P=()=>PROBLEMS.find(p=>p.id===S.cur);
+const key=()=>S.cur+':'+S.lang;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.trim().split(/\s+/).filter(Boolean);
+const TESTS={};const tests=id=>TESTS[id]??(TESTS[id]=makeTests(PROBLEMS.find(p=>p.id===id)));
+
+function renderLevels(){
+  $('levels').innerHTML=[1,2,3].map(l=>`<div class="lv"><h2>${LV[l][0]} <em>· ${LV[l][1]}</em></h2><div class="ts">${PROBLEMS.filter(p=>p.lvl===l).map(p=>`<button class="tb ${p.id===S.cur?'cur':''} ${S.ok[p.id]?'ok':''}" data-p="${p.id}"><i>${p.id}</i>${esc(p.title)}</button>`).join('')}</div></div>`).join('');
+  $('solved').textContent=PROBLEMS.filter(p=>S.ok[p.id]).length;
+}
+function renderStatement(){
+  const p=P(),h=S.hints[p.id]||0,t=tests(p.id);
+  const samples=p.samples.map((s,i)=>`<div class="sample"><div><b>Ввод</b><pre>${esc(s.in.trimEnd())}</pre></div><div><b>Вывод</b><pre>${esc(expected(p.id,t[i]))}</pre></div></div>`).join('');
+  const hints=p.hints.slice(0,h).map((x,i)=>`<div class="hint"><b>Подсказка ${i+1}.</b> ${x}</div>`).join('');
+  const solShown=S.sol[p.id];
+  $('st').innerHTML=`<div class="meta"><span>Задача ${p.id} · ${LV[p.lvl][0]}</span>${p.combo?`<span class="combo">${esc(p.combo)}</span>`:''}</div>
+  <h2>${esc(p.title)}</h2>
+  <div class="meta">Источник: <a href="${p.url}" target="_blank" rel="noopener">${esc(p.src)}</a> — там можно сдать решение с полными ограничениями. Условие пересказано.</div>
+  ${p.st}<h3>Входные данные</h3><p>${p.inp}</p><h3>Выходные данные</h3><p>${p.out}</p><h3>Ограничения</h3><p>${p.lim}</p>
+  <h3>Пример</h3>${samples}
+  <div class="hints"><h3 style="margin-top:0">Подсказки</h3>${hints||'<p class="env">Сначала попробуйте сами. Подсказки открываются по одной.</p>'}
+  <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${h<p.hints.length?`<button id="hintBtn">Открыть подсказку ${h+1} из ${p.hints.length}</button>`:''}
+  ${h>=p.hints.length&&!solShown?`<button id="solBtn">Показать решение</button>`:''}</div>
+  ${solShown?`<div class="solbox"><h3>Решение · ${S.lang==='py'?'Python':'C++'}</h3><pre>${esc(SOL[p.id][S.lang])}</pre><button id="copySol">Скопировать</button></div>`:''}</div>`;
+}
+function loadCode(){const c=S.code[key()];$('code').value=c??TPL[S.lang];$('lpy').setAttribute('aria-pressed',S.lang==='py');$('lcpp').setAttribute('aria-pressed',S.lang==='cpp');
+  $('env').textContent=S.lang==='py'?'Python 3 работает прямо в браузере. Первый запуск загружает около 8 МБ, потом всё берётся из кэша.':'C++20 (Clang, -O2) компилируется прямо в браузере. Первый запуск загружает компилятор, около 33 МБ, потом он берётся из кэша.'}
+function renderWho(){const on=!!S.name;$('wname').value=S.name;$('wcls').value=S.cls;$('wname').disabled=$('wcls').disabled=on;$('wgo').textContent=on?'Сменить ученика':'Начать';$('wgo').className=on?'':'pri';
+  if(!on)$('wnote').textContent='Введите имя, фамилию и класс, чтобы результаты сохранялись у учителя.';else if(!$('wnote').dataset.keep)$('wnote').textContent=RESULTS_URL?'Результаты отправляются учителю.':''}
+function report(ev){const p=P();
+  if(ev.code)S.last[p.id]={lang:S.lang==='py'?'Python':'C++',code:ev.code,passed:ev.passed,total:ev.total};
+  const fresh=ev.type==='solution'||(ev.verdict==='OK'&&!ev.was);save();
+  if(!RESULTS_URL||!S.name||!fresh)return;
+  const solved=PROBLEMS.filter(q=>S.ok[q.id]).length,ans={},parts={};
+  PROBLEMS.forEach(q=>{const l=S.last[q.id];if(l){ans[q.id]=`${l.lang} · подсказок ${S.hints[q.id]||0}${S.sol[q.id]?' · решение открыто':''}\n`+l.code.slice(0,1200);parts[q.id]=[l.passed,l.total]}else if(S.sol[q.id]||S.hints[q.id])ans[q.id]=`подсказок ${S.hints[q.id]||0}${S.sol[q.id]?' · решение открыто':''}`});
+  const rec={name:S.name,cls:S.cls,score:solved,max:9,pct:Math.round(solved*100/9),
+    levels:PROBLEMS.map(q=>(S.ok[q.id]?'✓':(S.best[q.id]||''))+(S.sol[q.id]?' реш.':'')+(S.hints[q.id]?' п'+S.hints[q.id]:'')),
+    time:Math.round((Date.now()-(S.t0||Date.now()))/60000),date:new Date().toISOString(),attempt:++S.att,topic:TOPIC,ans,parts,paste:0};
+  save();
+  fetch(RESULTS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}).then(()=>{$('wnote').dataset.keep=1;$('wnote').textContent='Результат отправлен учителю ✓'}).catch(()=>{$('wnote').dataset.keep=1;$('wnote').textContent='Не удалось отправить результат учителю (нет связи).'})}
+function renderAll(){renderWho();renderLevels();renderStatement();loadCode();$('res').innerHTML=''}
+
+/* ---------- Запуск программ прямо в браузере: Python (Pyodide) и C++ (Clang → WebAssembly) ---------- */
+const IDE=window.IDE_PATH||'../ide/',WK={};
+const status=t=>{const m=document.querySelector('#res .msg');if(m&&busy){m.className='msg';m.textContent=t}};
+const kill=k=>{WK[k]?.terminate();delete WK[k]};
+const ask=(k,file,msg,tl)=>new Promise((res,rej)=>{const w=WK[k]||=new Worker(IDE+file,{type:'module'});let t=0;
+  const end=(f,v)=>{clearTimeout(t);w.onmessage=w.onerror=null;f(v)};const arm=()=>{if(tl)t=setTimeout(()=>{kill(k);end(res,{late:1})},tl)};
+  w.onerror=e=>{kill(k);end(rej,new Error(e.message||'модуль запуска не загрузился'))};
+  w.onmessage=({data:d})=>{if('load'in d)status((k==='cpp'?'Загружается компилятор C++':'Загружается Python')+': '+d.load+'%. Это нужно только в первый раз.');
+    else if(d.stage==='build')status('Компиляция…');else if(d.stage==='run')arm();else if(d.crash){kill(k);end(rej,new Error(d.crash))}else end(res,d)};
+  w.postMessage(msg);if(k==='run')arm()});
+let W=null;
+async function runPy(code,input,tl){await ask('py','py.js',{warm:1});W=1;const d=await ask('py','py.js',{src:code,input},tl);
+  if(d.late)return{verdict:'TL',ms:tl};if(d.bad)return{verdict:'RE',out:d.out,err:d.bad,ms:d.ms};return{out:d.out,ms:d.ms}}
+let built={code:null,mod:null};
+async function runCpp(code,input,tl){
+  if(built.code!==code){const d=await ask('cpp','cpp.js',{src:code});if(d.fail)return{verdict:'CE',err:d.fail};built={code,mod:d.mod}}
+  W=1;const r=await ask('run','run.js',{mod:built.mod,input},tl);
+  if(r.late)return{verdict:'TL',ms:tl};if(r.bad)return{verdict:'RE',out:r.out,err:r.bad+(r.err?'\n'+r.err:''),ms:r.ms};return{out:r.out,ms:r.ms}}
+
+const VN={OK:'Верно',WA:'Неверный ответ',TL:'Превышено время',RE:'Ошибка выполнения',CE:'Ошибка компиляции',NET:'Не удалось запустить'};
+const run=(code,input,big)=>S.lang==='py'?runPy(code,input,big?12000:6000):runCpp(code,input,big?6000:4000);
+const cut=(s,n=1500)=>s.length>n?s.slice(0,n)+'\n…':s;
+let busy=false;
+function setBusy(b){busy=b;['check','runSample','runCustom'].forEach(i=>$(i).disabled=b)}
+
+async function check(){
+  if(busy)return;if(!S.name){$('wnote').textContent='Сначала введите имя и класс и нажмите «Начать».';$('wname').focus();return}setBusy(true);const p=P(),code=$('code').value,all=tests(p.id);
+  const res=$('res');res.innerHTML=`<div class="msg">${S.lang==='py'&&!W?'Загружаю Python…':'Проверяю…'}</div><table><thead><tr><th>Тест</th><th>Тип</th><th>Результат</th><th>Время</th></tr></thead><tbody id="tb"></tbody></table><div id="det"></div>`;
+  let passed=0,fail=null;
+  try{for(let i=0;i<all.length;i++){const t=all[i];const r=await run(code,t.in,t.kind==='большой');let v=r.verdict;
+      if(!v){v=norm(r.out).join(' ')===norm(expected(p.id,t)).join(' ')?'OK':'WA'}
+      $('tb').insertAdjacentHTML('beforeend',`<tr><td>${i+1}</td><td>${t.kind}</td><td class="v ${v==='OK'?'OK':'bad'}">${VN[v]}</td><td>${r.ms!=null?(r.ms/1000).toFixed(2)+' с':''}</td></tr>`);
+      if(v==='OK')passed++;else{fail={i,t,r,v};break}}}
+  catch(e){fail={v:'NET',r:{err:'Запуск не удался: '+e.message+'. Обновите страницу и попробуйте ещё раз. Нужен современный браузер на компьютере.'}}}
+  const m=res.querySelector('.msg');
+  if(!fail){m.className='msg ok';m.textContent=`Все ${all.length} тестов пройдены. Задача решена!`;const was=!!S.ok[p.id];S.ok[p.id]=S.ok[p.id]||S.lang;save();renderLevels();report({type:'check',verdict:'OK',passed,total:all.length,code,was})}
+  else{m.className='msg bad';m.textContent=fail.i!=null?`Тест ${fail.i+1} (${fail.t.kind}): ${VN[fail.v]}. Пройдено ${passed} из ${all.length}.`:VN[fail.v];
+    if(fail.v!=='NET'){const prev=S.best[p.id],cur=`${passed}/${all.length}`;if(!prev||parseInt(prev)<passed)S.best[p.id]=cur;save();report({type:'check',verdict:fail.v,passed,total:all.length,code})}
+    const d=$('det');
+    if(fail.v==='WA'){const small=fail.t.in.length<1500;d.innerHTML=`<div class="diff">${small?`<div><b>Ввод</b><pre></pre></div>`:''}<div><b>Ожидалось</b><pre></pre></div><div><b>Ваш вывод</b><pre></pre></div></div>${small?'':'<p class="env">Тест большой, ввод не показан. Попробуйте найти ошибку на малых тестах через «Свой ввод».</p>'}`;
+      const pres=d.querySelectorAll('pre'),vals=small?[fail.t.in,expected(p.id,fail.t),fail.r.out]:[expected(p.id,fail.t),fail.r.out];vals.forEach((x,i)=>pres[i].textContent=cut(x||''))}
+    else if(fail.v==='TL')d.innerHTML=`<p class="env">Решение работает слишком долго. Скорее всего, сложность O(n·q) — нужна O(log n) на запрос.</p>`;
+    else if(fail.r.err){d.innerHTML='<div class="out"><b>Сообщение</b><pre></pre></div>';d.querySelector('pre').textContent=cut(fail.r.err,4000)}}
+  setBusy(false)}
+
+async function runOne(input,label){
+  if(busy)return;setBusy(true);const res=$('res');res.innerHTML=`<div class="msg">${S.lang==='py'&&!W?'Загружаю Python…':'Запускаю…'}</div>`;
+  let r;try{r=await run($('code').value,input,false)}catch(e){r={verdict:'NET',err:'Запуск не удался: '+e.message}}
+  const m=res.querySelector('.msg');
+  m.className='msg '+(r.verdict?'bad':'');m.textContent=r.verdict?VN[r.verdict]:`${label}: выполнено за ${(r.ms/1000).toFixed(2)} с`;
+  res.insertAdjacentHTML('beforeend','<div class="out"><b>Вывод</b><pre></pre></div>'+(label==='Пример'?'<div class="out"><b>Ожидалось</b><pre></pre></div>':'')+(r.err?'<div class="out"><b>Ошибка</b><pre></pre></div>':''));
+  const pres=res.querySelectorAll('pre');let k=0;pres[k++].textContent=cut(r.out||'');if(label==='Пример')pres[k++].textContent=expected(P().id,tests(P().id)[0]);if(r.err)pres[k].textContent=cut(r.err,4000);
+  setBusy(false)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='wgo'){if(S.name){if(b.dataset.sure){Object.assign(S,{name:'',cls:'',code:{},hints:{},sol:{},ok:{},best:{},last:{},t0:0,att:0});delete b.dataset.sure;save();renderAll()}else{b.dataset.sure=1;b.textContent='Стереть прогресс и сменить?'}return}
+    const n=$('wname').value.trim(),c=$('wcls').value.trim();if(n.split(/\s+/).length<2||!c){$('wnote').textContent='Напишите имя и фамилию полностью и класс.';return}S.name=n;S.cls=c;S.t0=S.t0||Date.now();save();renderWho();return}
+  if(b.dataset.p){S.cur=b.dataset.p;save();renderAll();return}
+  switch(b.id){
+  case'lpy':case'lcpp':S.lang=b.id==='lpy'?'py':'cpp';save();loadCode();renderStatement();$('res').innerHTML='';break;
+  case'reset':if(b.dataset.sure){S.code[key()]=TPL[S.lang];loadCode();save();b.textContent='Шаблон';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Стереть код?'}break;
+  case'hintBtn':S.hints[S.cur]=(S.hints[S.cur]||0)+1;save();renderStatement();break;
+  case'solBtn':if(b.dataset.sure){S.sol[S.cur]=1;save();renderStatement();report({type:'solution'})}else{b.dataset.sure=1;b.textContent='Точно? Сначала попробуйте сами'}break;
+  case'copySol':navigator.clipboard?.writeText(SOL[S.cur][S.lang]).then(()=>b.textContent='Скопировано',()=>b.textContent='Не удалось скопировать');break;
+  case'check':check();break;
+  case'runSample':runOne(P().samples[0].in,'Пример');break;
+  case'runCustom':runOne($('cin').value,'Свой ввод');break}});
+['wname','wcls'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('wgo').click()}));
+$('code').addEventListener('input',()=>{S.code[key()]=$('code').value;save()});
+$('code').addEventListener('keydown',e=>{const ta=e.target;
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');S.code[key()]=ta.value;save()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();check()}});
+renderAll();
+}
+</script>
+</body>
+</html>
